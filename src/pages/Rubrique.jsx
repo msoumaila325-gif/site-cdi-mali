@@ -3,7 +3,7 @@ import { ACTUALITES } from '../contenu/actualites.js';
 import { ANCIENS_COMMISSAIRES, DOCUMENTS, EVENEMENTS, PAGES, PROGRAMMES, TEXTES } from '../contenu/pages.js';
 import { SITE, trouverRubrique } from '../contenu/site.js';
 import { Html, PageInterieure } from '../composants/Cadre.jsx';
-import { IconeDoc, Provisoire, Visuel } from '../composants/Dessins.jsx';
+import { IconeDoc, Visuel } from '../composants/Dessins.jsx';
 import { couper, dateLongue, jour, moisCourt, periode, rechercher, texteBrut } from '../outils.js';
 import Introuvable from './Introuvable.jsx';
 
@@ -32,7 +32,7 @@ function CarteArticle({ a }) {
     <a className="carte-article" href={`#/article/${a.slug}`}>
       <div className="vignette"><Visuel image={a.image} /></div>
       <div>
-        <span className="date-texte">{dateLongue(a.date)}</span> <Provisoire si={a.exemple} />
+        <span className="date-texte">{dateLongue(a.date)}</span>
         <h3>{a.titre}</h3>
         <p>{couper(a.resume, 40)}</p>
         <span className="lien-fort">Lire l’article</span>
@@ -138,7 +138,7 @@ export default function Rubrique({ id }) {
             <div className="evenement" key={x.titre}>
               <span className="calendrier"><i>{moisCourt(x.date)}</i><b>{jour(x.date) || '…'}</b><em>{x.date.slice(0, 4)}</em></span>
               <div>
-                <h3>{x.lien ? <a href={x.lien}>{x.titre}</a> : x.titre} <Provisoire si={x.exemple} /></h3>
+                <h3>{x.lien ? <a href={x.lien}>{x.titre}</a> : x.titre}</h3>
                 <small>{x.jour === null ? `${dateLongue(x.date)} (date à confirmer)` : periode(x.date, x.fin)}{x.lieu ? `, ${x.lieu}` : ''}</small>
                 <p>{x.texte}</p>
               </div>
@@ -171,7 +171,7 @@ export default function Rubrique({ id }) {
             ? <ul className="documents">{DOCUMENTS.map((x) => (
               <li key={x.titre}>
                 <IconeDoc />
-                <div><span className="titre-doc">{x.titre}</span><small>{x.type ? `${x.type} · ` : ''}{dateLongue(x.date)}</small> <Provisoire si={x.exemple} /></div>
+                <div><span className="titre-doc">{x.titre}</span><small>{x.type ? `${x.type} · ` : ''}{dateLongue(x.date)}</small></div>
                 {x.lien
                   ? <a className="telecharger" href={x.lien} target="_blank" rel="noopener noreferrer">Télécharger</a>
                   : <span className="telecharger desactive" title="Le PDF de ce document reste à ajouter">PDF à venir</span>}

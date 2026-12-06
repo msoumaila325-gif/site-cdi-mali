@@ -2,13 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 import { CONTACT, MENU, SITE } from '../contenu/site.js';
 import { Arbre, Icone } from './Dessins.jsx';
 
+/* Même seuil que la règle CSS « @media (max-width:980px) » */
+const MOBILE = '(max-width:980px)';
+
 /* ===================== En-tête ===================== */
 export function Entete({ groupeActif }) {
   const [reduit, setReduit] = useState(false);
   const [menuOuvert, setMenuOuvert] = useState(false);
-  const [rechercheOuverte, setRechercheOuverte] = useState(false);
+  const [deplie, setDeplie] = useState(null); /* sous-menu ouvert (mobile) */
   const [mots, setMots] = useState('');
-  const champ = useRef(null);
+  const nav = useRef(null);
 
   useEffect(() => {
     const surDefilement = () => setReduit(window.scrollY > 80);
@@ -16,17 +19,52 @@ export function Entete({ groupeActif }) {
     return () => window.removeEventListener('scroll', surDefilement);
   }, []);
 
-  /* Ferme le menu mobile à chaque changement de page */
+  /* Ferme le menu mobile à chaque changement de page, ou si l'écran s'élargit */
   useEffect(() => {
-    const fermer = () => { setMenuOuvert(false); setRechercheOuverte(false); };
+    const fermer = () => { setMenuOuvert(false); setDeplie(null); };
+    const mq = window.matchMedia(MOBILE);
+    const surLargeur = () => { if (!mq.matches) { fermer(); } };
     window.addEventListener('hashchange', fermer);
-    return () => window.removeEventListener('hashchange', fermer);
+    mq.addEventListener('change', surLargeur);
+    return () => { window.removeEventListener('hashchange', fermer); mq.removeEventListener('change', surLargeur); };
   }, []);
 
+  /* Menu mobile ouvert : la page ne défile plus et le menu occupe
+     exactement la hauteur restante de l'écran (il défile lui-même). */
   useEffect(() => {
-    if (rechercheOuverte) { const t = setTimeout(() => champ.current && champ.current.focus(), 150); return () => clearTimeout(t); }
-    return undefined;
-  }, [rechercheOuverte]);
+    if (!menuOuvert) { return undefined; }
+    const ajuster = () => {
+      if (nav.current) { nav.current.style.setProperty('--hauteur-menu', `${window.innerHeight - nav.current.getBoundingClientRect().top}px`); }
+    };
+    ajuster();
+    document.body.classList.add('menu-ouvert');
+    window.addEventListener('resize', ajuster);
+    return () => { document.body.classList.remove('menu-ouvert'); window.removeEventListener('resize', ajuster); };
+  }, [menuOuvert]);
+
+  /* Sur ordinateur, les sous-menus s'ouvrent au survol ou au focus (:focus-within).
+     Après un clic de souris, le lien garde le focus et le sous-menu restait ouvert :
+     on retire ce focus. Au clavier, Échap referme le sous-menu. */
+  const fermerSousMenuSouris = (ev) => {
+    if (ev.detail > 0 && !window.matchMedia(MOBILE).matches) {
+      const lien = ev.target.closest('a');
+      if (lien) { lien.blur(); }
+    }
+  };
+  const fermerSousMenuClavier = (ev) => {
+    if (ev.key !== 'Escape' || window.matchMedia(MOBILE).matches) { return; }
+    const groupe = ev.target.closest('.menu > li');
+    const lien = groupe && groupe.querySelector(':scope > a');
+    if (!groupe || !groupe.querySelector('.sous')) { return; }
+    /* Le focus revient sur le titre du groupe, sous-menu replié
+       jusqu'à ce que le focus quitte le groupe. */
+    groupe.classList.add('replie');
+    lien.focus();
+    const relacher = (e) => {
+      if (!groupe.contains(e.relatedTarget)) { groupe.classList.remove('replie'); groupe.removeEventListener('focusout', relacher); }
+    };
+    groupe.addEventListener('focusout', relacher);
+  };
 
   const lancerRecherche = (ev) => {
     ev.preventDefault();
@@ -38,7 +76,7 @@ export function Entete({ groupeActif }) {
       <div className="republique">
         <div className="conteneur">
           <span className="pays"><span className="drapeau" aria-hidden="true"><i /><i /><i /></span>{SITE.pays}</span>
-          <span>{SITE.deviseNationale}</span>
+          <span className="devise-nationale">{SITE.deviseNationale}</span>
           <span className="contacts">
             <a href={`tel:${SITE.telephones[0].replace(/[^\d+]/g, '')}`}>{SITE.telephones.join(' | ')}</a>
             <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
@@ -50,22 +88,31 @@ export function Entete({ groupeActif }) {
         <div className="conteneur">
           <a className="identite" href="#/" aria-label={`Accueil – ${SITE.nom}`}>
             <img className="logo" src="images/logo.png" alt="" width="64" height="66" />
-            <span className="noms"><b>{SITE.nom}</b><span className="devise">{SITE.devise}</span></span>
+            <span className="noms">
+              <span className="sigle" aria-hidden="true">{SITE.sigle}</span>
+              <b>{SITE.nom}</b>
+              <span className="devise">{SITE.devise}</span>
+            </span>
           </a>
           <img className="armoiries" src="images/armoiries.png" alt="Armoiries de la République du Mali" width="54" height="54" />
           <button className="bouton-menu" type="button" aria-expanded={menuOuvert} aria-controls="menu"
             onClick={() => setMenuOuvert(!menuOuvert)}>{menuOuvert ? '✕ Fermer' : '☰ Menu'}</button>
         </div>
 
-        <nav className={`nav${menuOuvert ? ' ouvert' : ''}`} aria-label="Menu principal">
+        <nav ref={nav} className={`nav${menuOuvert ? ' ouvert' : ''}`} aria-label="Menu principal">
           <div className="conteneur">
-            <ul className="menu" id="menu">
+            <ul className="menu" id="menu" onClick={fermerSousMenuSouris} onKeyDown={fermerSousMenuClavier}>
               <li className={groupeActif === 'accueil' ? 'actif' : undefined}><a href="#/">Accueil</a></li>
               {MENU.map((g) => (
-                <li key={g.id} className={groupeActif === g.id ? 'actif' : undefined}>
+                <li key={g.id} className={[groupeActif === g.id && 'actif', deplie === g.id && 'deplie'].filter(Boolean).join(' ') || undefined}>
                   {g.enfants ? (
                     <>
-                      <a href={`#/${g.enfants[0].id}`} aria-haspopup="true">{g.titre}<Icone.fleche /></a>
+                      <a href={`#/${g.enfants[0].id}`} aria-haspopup="true"
+                        aria-expanded={menuOuvert ? deplie === g.id : undefined}
+                        onClick={(ev) => {
+                          /* Sur mobile, le titre du groupe ouvre/ferme son sous-menu */
+                          if (window.matchMedia(MOBILE).matches) { ev.preventDefault(); setDeplie(deplie === g.id ? null : g.id); }
+                        }}>{g.titre}<Icone.fleche /></a>
                       <ul className="sous">
                         {g.enfants.map((e) => <li key={e.id}><a href={`#/${e.id}`}>{e.titre}</a></li>)}
                       </ul>
@@ -73,24 +120,15 @@ export function Entete({ groupeActif }) {
                   ) : <a href={`#/${g.id}`}>{g.titre}</a>}
                 </li>
               ))}
-              <li>
-                <a href="#recherche" aria-expanded={rechercheOuverte} aria-controls="zone-recherche"
-                  onClick={(ev) => { ev.preventDefault(); setRechercheOuverte(!rechercheOuverte); }}>
-                  <Icone.loupe />Recherche
-                </a>
-              </li>
-              <li className={`droite${groupeActif === CONTACT.id ? ' actif' : ''}`}><a href={`#/${CONTACT.id}`}>{CONTACT.titre}</a></li>
+              {/* Sur mobile, le bouton de l'en-tête est masqué : le contact passe dans le menu */}
+              <li className={`seul-mobile${groupeActif === CONTACT.id ? ' actif' : ''}`}><a href={`#/${CONTACT.id}`}>{CONTACT.titre}</a></li>
             </ul>
-          </div>
-          <div className={`zone-recherche${rechercheOuverte ? ' ouverte' : ''}`} id="zone-recherche">
-            <div className="conteneur">
-              <form role="search" onSubmit={lancerRecherche}>
-                <label className="sr" htmlFor="champ-recherche">Rechercher sur le site</label>
-                <input ref={champ} id="champ-recherche" type="search" value={mots} onChange={(e) => setMots(e.target.value)}
-                  placeholder="Rechercher un texte, une actualité, un programme…" />
-                <button type="submit">Rechercher</button>
-              </form>
-            </div>
+            <form className="recherche-pilule" role="search" onSubmit={lancerRecherche}>
+              <label className="sr" htmlFor="champ-recherche">Rechercher sur le site</label>
+              <input id="champ-recherche" type="search" value={mots} onChange={(e) => setMots(e.target.value)}
+                placeholder="Rechercher…" />
+              <button type="submit" aria-label="Lancer la recherche"><Icone.loupe /></button>
+            </form>
           </div>
         </nav>
       </header>
@@ -111,7 +149,7 @@ export function PiedDePage() {
             <b>{SITE.nom}</b>
             <i>{SITE.devise}</i>
             <p>{SITE.adresse}<br />{SITE.telephones.join(' | ')}<br /><a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
-            <a className="reseau" href={SITE.facebook} target="_blank" rel="noopener noreferrer"><Icone.facebook />Suivre le CDI sur Facebook</a>
+            <a className="bouton bouton-contact" href={`#/${CONTACT.id}`}>{CONTACT.titre}</a>
           </div>
         </div>
         <div>
@@ -164,7 +202,7 @@ export function PageInterieure({ groupe, rubriqueId, titre, sousTitre, filSupple
   return (
     <>
       <TetePage fil={fil} titre={titre} sousTitre={sousTitre} />
-      <div className="conteneur interieur">
+      <div className={`conteneur interieur${groupe && groupe.enfants ? '' : ' seul'}`}>
         {groupe && groupe.enfants ? (
           <nav className="lateral" aria-label={groupe.titre}>
             <h2>{groupe.titre}</h2>
@@ -175,7 +213,7 @@ export function PageInterieure({ groupe, rubriqueId, titre, sousTitre, filSupple
               ))}
             </ul>
           </nav>
-        ) : <div />}
+        ) : null}
         <div>{children}</div>
       </div>
     </>

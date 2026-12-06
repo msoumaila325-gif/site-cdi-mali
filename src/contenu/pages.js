@@ -8,9 +8,10 @@
 
 const AC = (texte) => `<span class="a-completer">${texte}</span>`;
 
-/* PROV('…') : bloc de FAUX TEXTE de démonstration. Il s'affiche avec un
-   cadre jaune pâle et l'étiquette « Texte provisoire ». Remplacer tout
-   l'appel PROV(`…`) par le vrai texte quand le CDI l'aura fourni. */
+/* PROV('…') : bloc de FAUX TEXTE de démonstration. Il s'affiche comme un
+   texte normal (aucun marquage visuel) : c'est ce repère dans le code qui
+   indique ce qu'il reste à remplacer. Remplacer tout l'appel PROV(`…`) par
+   le vrai texte quand le CDI l'aura fourni. */
 const PROV = (html) => `<div class="provisoire">${html}</div>`;
 
 export const PAGES = {

@@ -1,7 +1,7 @@
 import { ACTUALITES } from '../contenu/actualites.js';
 import { MENU } from '../contenu/site.js';
 import { Html, PageInterieure } from '../composants/Cadre.jsx';
-import { Provisoire, Visuel } from '../composants/Dessins.jsx';
+import { Visuel } from '../composants/Dessins.jsx';
 import { dateLongue } from '../outils.js';
 import Introuvable from './Introuvable.jsx';
 
@@ -17,8 +17,7 @@ export default function Article({ slug }) {
     <PageInterieure groupe={groupe} rubriqueId="actualites" titre={a.titre}
       filSupplementaire={[{ titre: 'Actualités', lien: '#/actualites' }]}>
       <article className="article">
-        <p className="meta">Publié le {dateLongue(a.date)} <Provisoire si={a.exemple} /></p>
-        {a.exemple && <p className="avertissement-exemple">Actualité fictive, publiée pour montrer la mise en page. Elle sera retirée ou remplacée par le CDI.</p>}
+        <p className="meta">Publié le {dateLongue(a.date)}</p>
         {a.image && <figure className="image"><Visuel image={a.image} alt="" /></figure>}
         <Html html={a.corps} />
       </article>

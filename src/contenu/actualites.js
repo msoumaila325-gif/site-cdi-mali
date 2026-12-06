@@ -8,9 +8,9 @@
    - date  : AAAA-MM-JJ
    - image : chemin d'une photo placée dans public/images/actualites/
              (laisser '' s'il n'y a pas de photo)
-   - exemple : true  => actualité FICTIVE de démonstration (un badge
-               « Texte provisoire » s'affiche). À supprimer quand le CDI
-               aura publié assez de vraies actualités.
+   - exemple : true  => actualité FICTIVE de démonstration (repère dans
+               le code uniquement, rien ne s'affiche). À supprimer quand
+               le CDI aura publié assez de vraies actualités.
    Source des 5 premières actualités : page Facebook officielle du CDI.
    ===================================================================== */
 

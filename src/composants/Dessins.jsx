@@ -74,10 +74,6 @@ export function Visuel({ image, alt = '' }) {
   return image ? <img src={image} alt={alt} loading="lazy" /> : <Bouquet />;
 }
 
-/** Petite étiquette pour les contenus fictifs de démonstration. */
-export function Provisoire({ si = false }) {
-  return si ? <span className="badge-prov" title="Contenu de démonstration, à remplacer par le CDI">Texte provisoire</span> : null;
-}
 
 export function IconeDoc() {
   return (

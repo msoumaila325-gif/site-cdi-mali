@@ -27,15 +27,17 @@ img{max-width:100%;display:block}
 a{color:var(--bleu);text-decoration-thickness:1px;text-underline-offset:3px}
 a:hover{color:var(--encre)}
 button{font-family:inherit}
-:focus-visible{outline:3px solid var(--jaune);outline-offset:2px}
+:focus-visible{outline:2px solid var(--bleu);outline-offset:2px}
+/* Sur les fonds sombres, le contour bleu ne se verrait pas : on garde le jaune */
+.une :focus-visible,.mot :focus-visible,.pied :focus-visible,.republique :focus-visible,.tete-page :focus-visible{outline-color:var(--jaune)}
 .conteneur{max-width:1220px;margin:0 auto;padding:0 24px}
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(1px,1px,1px,1px)}
 .lien-evitement{position:absolute;left:-999px;top:0;background:var(--jaune);color:#000;padding:8px 14px;z-index:300}
 .lien-evitement:focus{left:10px}
 
 /* ---------- Bandeau démo ---------- */
-.bandeau-demo{background:#fff7cc;color:#5a4a00;font-size:13px;text-align:center;padding:6px 12px}
-.bandeau-demo a{color:#5a4a00;font-weight:600}
+.bandeau-demo{background:var(--papier);color:var(--doux);border-bottom:1px solid var(--trait);font-size:13px;text-align:center;padding:6px 12px}
+.bandeau-demo b{color:var(--texte);font-weight:600}
 
 /* ---------- Ligne République ---------- */
 .republique{background:var(--encre);color:#b9cdd5;font-size:13px}
@@ -56,13 +58,15 @@ button{font-family:inherit}
 .identite .logo{width:64px;height:66px;object-fit:contain;transition:width .3s var(--courbe),height .3s var(--courbe)}
 .identite b{display:block;font-family:var(--titre);font-weight:600;font-size:21px;line-height:1.15;letter-spacing:-.2px}
 .identite .noms{display:block}
+.identite .sigle{display:none}
 .identite .devise{display:block;font-size:13.5px;color:var(--doux);font-style:italic;margin-top:3px}
 .entete.defile .identite{padding:6px 0}
 .entete.defile .identite .logo{width:44px;height:46px}
 .entete.defile .identite .devise{display:none}
 .entete.defile .identite b{font-size:18px}
-.armoiries{margin-left:auto;width:54px;height:54px;transition:opacity .3s,width .3s}
+.armoiries{flex:none;margin-left:auto;width:54px;height:54px;transition:width .3s var(--courbe),height .3s var(--courbe)}
 .entete.defile .armoiries{width:40px;height:40px}
+.menu > li.seul-mobile{display:none}
 
 /* ---------- Menu ---------- */
 .nav{border-top:1px solid var(--trait);background:var(--blanc)}
@@ -76,23 +80,26 @@ button{font-family:inherit}
 .menu > li.actif > a{color:var(--bleu)}
 .menu .fleche{width:10px;height:10px;transition:transform .25s}
 .menu li:hover .fleche,.menu li:focus-within .fleche{transform:rotate(180deg)}
-.menu > li.droite{margin-left:auto}
-.menu > li.droite{display:flex;align-items:center}
-.menu > li.droite > a{color:var(--blanc);background:var(--bleu);height:auto;border-radius:var(--rayon);padding:9px 18px}
-.menu > li.droite > a:hover{background:var(--encre)}
-.menu > li.droite > a::after{display:none}
 .menu .sous{position:absolute;left:0;top:100%;min-width:270px;background:var(--blanc);border-radius:0 0 var(--rayon) var(--rayon);box-shadow:0 18px 40px rgba(8,44,59,.16);padding:8px;opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .2s,transform .2s var(--courbe),visibility .2s}
 .menu li:hover > .sous,.menu li:focus-within > .sous{opacity:1;visibility:visible;transform:none}
+.menu > li.replie:not(:hover) > .sous{opacity:0;visibility:hidden;transform:translateY(-6px)}
 .menu .sous a{display:block;padding:10px 12px;color:var(--texte);font-size:14.5px;border-radius:4px;text-decoration:none}
 .menu .sous a:hover{background:var(--papier);color:var(--bleu)}
 .menu svg.loupe{width:18px;height:18px;fill:currentColor}
 .bouton-menu{display:none;background:none;border:0;color:var(--encre);font-size:15px;font-weight:600;padding:12px 0;cursor:pointer}
 
-.zone-recherche{max-height:0;overflow:hidden;background:var(--papier);transition:max-height .3s var(--courbe)}
-.zone-recherche.ouverte{max-height:120px}
-.zone-recherche form{display:flex;gap:10px;padding:16px 0}
-.zone-recherche input{flex:1;border:1px solid var(--trait);border-radius:var(--rayon);padding:12px 14px;font-size:16px;font-family:inherit;background:#fff}
-.zone-recherche button{background:var(--bleu);color:#fff;border:0;border-radius:var(--rayon);padding:0 22px;cursor:pointer;font-weight:600}
+.nav .conteneur{align-items:center}
+/* Barre de recherche en pilule */
+.recherche-pilule{flex:0 1 270px;min-width:170px;margin-left:auto;display:flex;align-items:center;height:42px;padding-left:18px;background:var(--blanc);border-radius:999px;box-shadow:0 1px 2px rgba(8,44,59,.08),0 6px 18px rgba(8,44,59,.12);transition:box-shadow .2s}
+.recherche-pilule:focus-within{box-shadow:0 0 0 3px rgba(1,91,125,.18),0 6px 18px rgba(8,44,59,.12)}
+.recherche-pilule input{flex:1;min-width:0;border:0;background:transparent;font-family:inherit;font-size:15px;color:var(--texte);padding:0 8px 0 0;height:100%}
+.recherche-pilule input:focus{outline:none}
+.recherche-pilule input::placeholder{color:#9aaab1}
+.recherche-pilule input::-webkit-search-cancel-button{display:none}
+.recherche-pilule button{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:var(--encre);color:#fff;display:grid;place-items:center;cursor:pointer;margin-right:0;box-shadow:-6px 0 14px rgba(255,255,255,.9);transition:background .2s,transform .15s}
+.recherche-pilule button:hover{background:var(--bleu)}
+.recherche-pilule button:active{transform:scale(.95)}
+.recherche-pilule svg{width:20px;height:20px;fill:currentColor}
 
 /* ---------- Transition entre pages ---------- */
 main{display:block;min-height:55vh}
@@ -112,29 +119,16 @@ main.entree{animation:entree .35s var(--courbe)}
    ===================================================================== */
 .une{background:var(--bleu);color:#fff;position:relative;overflow:hidden}
 .une::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 78% 40%,rgba(255,255,255,.10),transparent 60%)}
-.une .conteneur{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;min-height:470px;padding-top:40px;padding-bottom:84px}
-.une .date{color:#cfe4ec;font-size:14px}
-.une h1{font-family:var(--titre);font-weight:600;font-size:clamp(28px,3.4vw,44px);line-height:1.15;margin:10px 0 16px;letter-spacing:-.4px;max-width:20ch}
-.une h1 a{color:#fff;text-decoration:none}
-.une p{color:#dcebf1;font-size:17px;max-width:56ch;margin:0 0 26px}
-.une .texte{min-height:300px;display:flex;flex-direction:column;justify-content:center}
-.une .diapo{transition:opacity .45s,transform .45s var(--courbe)}
-.une .diapo.sortie{opacity:0;transform:translateY(10px)}
-.une .commandes{display:flex;align-items:center;gap:22px;margin-top:28px;flex-wrap:wrap}
-.progres{display:flex;gap:8px}
-.progres button{position:relative;width:44px;height:4px;padding:0;border:0;border-radius:2px;background:rgba(255,255,255,.28);cursor:pointer;overflow:hidden}
-.progres button::before{content:"";position:absolute;inset:-10px 0}
-.progres button span{position:absolute;inset:0;background:var(--jaune);transform:scaleX(0);transform-origin:left}
-.progres button.vu span{transform:scaleX(1)}
-.progres button.actif span{animation:remplir var(--duree,7s) linear forwards}
-.une.pause .progres button.actif span{animation-play-state:paused}
-@keyframes remplir{to{transform:scaleX(1)}}
-.une .fleches{display:flex;gap:6px}
-.une .fleches button{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;cursor:pointer;font-size:18px;line-height:1;transition:background .2s}
-.une .fleches button:hover{background:rgba(255,255,255,.12)}
+.une .conteneur{position:relative;display:grid;grid-template-columns:1.4fr .6fr;gap:48px;align-items:center;min-height:420px;padding-top:48px;padding-bottom:96px}
+.une .surtitre{color:#cfe4ec;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin:0}
+.une h1{font-family:var(--titre);font-weight:600;font-size:clamp(30px,3.8vw,50px);line-height:1.12;margin:12px 0 18px;letter-spacing:-.5px;max-width:18ch;color:#fff}
+.une p{color:#dcebf1;font-size:17.5px;max-width:58ch;margin:0 0 28px}
+.une .actions{display:flex;flex-wrap:wrap;gap:12px}
+.bouton.contour{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
+.bouton.contour:hover{background:rgba(255,255,255,.12);color:#fff}
 
 /* Arbre animé */
-.arbre{width:100%;max-width:460px;justify-self:center;overflow:visible}
+.arbre{width:100%;max-width:340px;justify-self:center;overflow:visible}
 .arbre .feuille{transform-box:fill-box;transform-origin:50% 100%;animation:pousse .7s var(--courbe) both;animation-delay:calc(var(--i) * 45ms + .35s)}
 .arbre .tronc{animation:monte .9s var(--courbe) both}
 @keyframes pousse{from{opacity:0;transform:scale(0) rotate(-35deg)}to{opacity:1;transform:none}}
@@ -155,24 +149,38 @@ main.entree{animation:entree .35s var(--courbe)}
 .tete-section h2{font-family:var(--titre);font-weight:600;font-size:32px;color:var(--encre);margin:0;letter-spacing:-.3px}
 
 /* Actualités */
-.actus{display:grid;grid-template-columns:1.35fr 1fr;gap:32px}
-.actu-grande a{display:block;text-decoration:none;color:inherit}
-.actu-grande .visuel{aspect-ratio:16/9;border-radius:var(--rayon);overflow:hidden;background:#dfe9ed}
-.actu-grande .visuel img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--courbe)}
-.actu-grande a:hover .visuel img{transform:scale(1.035)}
-.actu-grande h3{font-family:var(--titre);font-weight:600;font-size:25px;line-height:1.25;margin:16px 0 8px;color:var(--encre)}
-.actu-grande a:hover h3{color:var(--bleu)}
-.actu-grande p{margin:0;color:var(--doux)}
-.date-texte{font-size:14px;color:var(--doux)}
-.actu-liste{list-style:none;margin:0;padding:0}
-.actu-liste li{border-top:1px solid var(--trait)}
-.actu-liste li:first-child{border-top:0}
-.actu-liste a{display:grid;grid-template-columns:116px 1fr;gap:16px;padding:16px 0;text-decoration:none;color:inherit}
-.actu-liste li:first-child a{padding-top:0}
-.actu-liste .vignette{aspect-ratio:4/3;border-radius:4px;overflow:hidden;background:#dfe9ed}
-.actu-liste .vignette img{width:100%;height:100%;object-fit:cover}
-.actu-liste h3{font-size:16.5px;font-weight:600;line-height:1.35;margin:4px 0 0;color:var(--encre)}
-.actu-liste a:hover h3{color:var(--bleu);text-decoration:underline;text-underline-offset:3px}
+/* Carrousel d'actualités */
+.carte-une{background:var(--blanc);border-radius:var(--rayon);box-shadow:var(--ombre);overflow:hidden}
+.carte-une .diapo{display:grid;grid-template-columns:1.15fr 1fr;text-decoration:none;color:inherit;transition:opacity .35s,transform .35s var(--courbe)}
+.carte-une .diapo.sortie{opacity:0;transform:translateX(-8px)}
+.carte-une .visuel{aspect-ratio:16/10;overflow:hidden;background:#dfe9ed}
+.carte-une .visuel img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--courbe)}
+.carte-une .diapo:hover .visuel img{transform:scale(1.03)}
+.carte-une .texte{display:flex;flex-direction:column;justify-content:center;padding:36px 40px}
+.carte-une h3{font-family:var(--titre);font-weight:600;font-size:clamp(22px,2.1vw,28px);line-height:1.22;letter-spacing:-.2px;margin:8px 0 12px;color:var(--encre)}
+.carte-une .diapo:hover h3{color:var(--bleu)}
+.carte-une .texte p{margin:0 0 22px;color:var(--doux)}
+.carte-une .lire{font-weight:600;color:var(--bleu)}
+.carte-une .lire span{display:inline-block;transition:transform .2s}
+.carte-une .diapo:hover .lire span{transform:translateX(4px)}
+
+.carte-une .commandes{display:flex;align-items:stretch;border-top:1px solid var(--trait)}
+.onglets{list-style:none;margin:0;padding:0;flex:1;display:grid;grid-template-columns:repeat(4,1fr)}
+.onglets li + li{border-left:1px solid var(--trait)}
+.onglets button{position:relative;display:block;width:100%;height:100%;text-align:left;background:none;border:0;padding:18px 20px 16px;cursor:pointer;color:var(--texte);transition:background .2s}
+.onglets button:hover{background:var(--papier)}
+.onglets .barre{position:absolute;left:0;right:0;top:-1px;height:3px;background:transparent}
+.onglets .barre span{position:absolute;inset:0;background:var(--vert);transform:scaleX(0);transform-origin:left}
+.onglets button.actif .barre span{animation:remplir var(--duree,7s) linear forwards}
+.carte-une.pause .onglets button.actif .barre span{animation-play-state:paused}
+.onglets .date-texte{display:block;font-size:12.5px}
+.onglets .titre-onglet{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;font-weight:600;line-height:1.35;color:var(--doux);margin-top:2px}
+.onglets button.actif .titre-onglet{color:var(--encre)}
+@keyframes remplir{to{transform:scaleX(1)}}
+.carte-une .fleches{display:flex;align-items:center;gap:6px;padding:0 16px;border-left:1px solid var(--trait)}
+.carte-une .fleches button{width:40px;height:40px;border-radius:50%;border:1px solid var(--trait);background:var(--blanc);color:var(--encre);display:grid;place-items:center;cursor:pointer;transition:background .2s,border-color .2s}
+.carte-une .fleches button:hover{background:var(--encre);border-color:var(--encre);color:#fff}
+.carte-une .fleches svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* Visuel par défaut : feuilles du logo */
 .visuel-vide{width:100%;height:100%;display:grid;place-items:center;background:linear-gradient(150deg,#e6f0f3,#d6e5eb)}
@@ -237,6 +245,7 @@ main.entree{animation:entree .35s var(--courbe)}
 .tete-page h1{font-family:var(--titre);font-weight:600;font-size:clamp(28px,3.2vw,40px);line-height:1.2;margin:10px 0 0;max-width:28ch;letter-spacing:-.3px}
 .tete-page .sous-titre{color:#dcebf1;margin:10px 0 0;max-width:60ch}
 .interieur{display:grid;grid-template-columns:270px 1fr;gap:40px;align-items:start;padding-top:36px;padding-bottom:20px}
+.interieur.seul{grid-template-columns:minmax(0,900px)}
 .lateral{position:sticky;top:150px}
 .lateral h2{font-size:14px;font-weight:600;color:var(--doux);margin:0 0 10px}
 .lateral ul{list-style:none;margin:0;padding:0;border-left:2px solid var(--trait)}
@@ -332,9 +341,14 @@ main.entree{animation:entree .35s var(--courbe)}
 }
 @media (max-width:980px){
   .une .conteneur{grid-template-columns:1fr;min-height:0;padding-bottom:80px}
-  .arbre{max-width:300px;order:-1;margin-bottom:-10px}
-  .une .texte{min-height:0}
-  .actus,.colonnes,.contact-grille{grid-template-columns:1fr}
+  /* L'arbre passe en filigrane derrière le texte : il ne repousse plus le titre */
+  .une .arbre{position:absolute;right:-30px;bottom:30px;width:220px;opacity:.22;pointer-events:none}
+  .une .texte{position:relative}
+  .colonnes,.contact-grille{grid-template-columns:1fr}
+  .carte-une .diapo{grid-template-columns:1fr}
+  .carte-une .texte{padding:24px 24px 26px}
+  .onglets .titre-onglet{display:none}
+  .onglets button{padding:14px 14px 12px}
   .acces ul{grid-template-columns:1fr 1fr}
   .acces li:nth-child(3){border-left:0}
   .acces li:nth-child(n+3){border-top:1px solid var(--trait)}
@@ -351,22 +365,39 @@ main.entree{animation:entree .35s var(--courbe)}
   .lateral a.actif{border-color:var(--vert);background:#eef8ec}
   .pied .conteneur{grid-template-columns:1fr}
   .bouton-menu{display:block;margin-left:auto}
-  .nav .conteneur{flex-direction:column}
-  .menu{display:none;flex-direction:column;padding-bottom:12px}
+  .nav .conteneur{flex-direction:column;align-items:stretch}
+  .menu{display:none;flex-direction:column;padding-bottom:16px}
+  /* Le menu ouvert tient dans l'écran et défile lui-même */
+  .nav.ouvert{max-height:var(--hauteur-menu,80vh);overflow-y:auto;overscroll-behavior:contain}
   .nav.ouvert .menu{display:flex;animation:entree .25s var(--courbe)}
-  .menu > li > a{padding:11px 0;border-bottom:1px solid var(--trait)}
+  .menu > li > a{padding:13px 0;border-bottom:1px solid var(--trait);font-size:16px}
   .menu > li > a::after{display:none}
-  .menu .sous{position:static;opacity:1;visibility:visible;transform:none;box-shadow:none;padding:4px 0 8px 14px;min-width:0}
-  .menu .fleche{display:none}
-  .menu > li.droite{margin-left:0}
-  .menu > li.droite > a{justify-content:center;margin-top:12px}
+  .menu .sous{display:none;position:static;opacity:1;visibility:visible;transform:none;box-shadow:none;padding:4px 0 8px 14px;min-width:0;border-bottom:1px solid var(--trait);border-radius:0}
+  .menu li.deplie > .sous{display:block}
+  .menu .sous a{padding:10px 12px;font-size:15px}
+  .menu > li > a .fleche{margin-left:auto;width:12px;height:12px}
+  .menu li:hover .fleche,.menu li:focus-within .fleche{transform:none}
+  .menu li.deplie .fleche{transform:rotate(180deg)}
+  .menu > li.seul-mobile{display:block}
+  .nav.ouvert .recherche-pilule{display:flex}
+  .recherche-pilule{display:none;order:-1;flex:none;width:100%;margin:14px 0 6px;height:46px}
+  .recherche-pilule button{width:46px;height:46px}
   .republique .contacts{display:none}
   .armoiries{display:none}
 }
+body.menu-ouvert{overflow:hidden}
 @media (max-width:640px){
   .conteneur{padding:0 18px}
-  .identite b{font-size:17px}
-  .identite .logo{width:50px;height:52px}
+  .bandeau-demo{font-size:12px;padding:4px 12px}
+  .bandeau-demo .detail{display:none}
+  .republique .devise-nationale{display:none}
+  .republique .conteneur{min-height:30px}
+  .entete .conteneur{gap:12px}
+  .identite{gap:10px;padding:8px 0}
+  .identite .logo,.entete.defile .identite .logo{width:40px;height:42px}
+  .identite .sigle{display:block;font-family:var(--titre);font-weight:600;font-size:22px;line-height:1}
+  .identite b,.entete.defile .identite b{font-family:var(--corps);font-weight:500;font-size:11.5px;line-height:1.25;color:var(--doux);margin-top:2px;max-width:24ch}
+  .identite .devise{display:none}
   .acces ul{grid-template-columns:1fr}
   .acces li + li{border-left:0;border-top:1px solid var(--trait)}
   .acces a{padding:15px 18px}
@@ -379,9 +410,22 @@ main.entree{animation:entree .35s var(--courbe)}
   .article .portrait-commissaire{float:none;width:100%;margin:0 0 18px}
   .formulaire{grid-template-columns:1fr;padding:20px}
   .section{padding-top:52px}
-  .une .conteneur{padding-top:22px}
-  .arbre{max-width:170px;margin-bottom:-18px}
+  .une .conteneur{padding-top:32px}
+  .une .arbre{width:170px;right:-40px}
+  .une p{font-size:16px}
+  .une .actions .bouton{flex:1 1 auto;justify-content:center}
   .tete-section h2{font-size:27px}
+  /* Mobile : onglets réduits à de simples barres de progression */
+  .carte-une .commandes{align-items:center;padding:12px 8px 12px 20px}
+  .onglets{display:flex;gap:6px}
+  .onglets li + li{border-left:0}
+  .onglets li{flex:1}
+  .onglets button{height:24px;padding:0}
+  .onglets button:hover{background:none}
+  .onglets .date-texte{display:none}
+  .onglets .barre{top:50%;margin-top:-2px;height:4px;border-radius:2px;background:var(--trait);overflow:hidden}
+  .carte-une .fleches{border-left:0;padding:0 8px 0 14px;gap:4px}
+  .carte-une .fleches button{width:36px;height:36px}
 }
 
 /* Mouvement réduit : on coupe les animations */
@@ -393,8 +437,6 @@ main.entree{animation:entree .35s var(--courbe)}
    Ajouts pour la version React
    ===================================================================== */
 /* Emplacements à compléter par le CDI (surlignés tant qu'ils existent) */
-.a-completer{background:#fff3a8;color:#5a4a00;padding:1px 6px;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-.mot .a-completer{background:rgba(255,243,168,.18);color:#fff3a8}
 .note{font-size:14.5px;color:var(--doux);border-top:1px solid var(--trait);padding-top:14px;margin-top:26px}
 .signature{font-weight:600;color:var(--encre);margin-top:24px}
 .article .corps blockquote{margin:0 0 22px;padding:14px 20px;border-left:4px solid var(--vert);background:#f3f9f2;font-family:var(--titre);font-size:19px;line-height:1.5;color:var(--encre)}
@@ -450,8 +492,8 @@ main.entree{animation:entree .35s var(--courbe)}
 .resultats span{color:var(--doux);font-size:14.5px}
 
 .telecharger.desactive{color:var(--doux);border-style:dashed;cursor:default}
-.pied .reseau{display:inline-flex;align-items:center;gap:8px;margin-top:12px;background:rgba(255,255,255,.08);padding:7px 12px;border-radius:var(--rayon)}
-.pied .reseau:hover{background:rgba(255,255,255,.16);text-decoration:none}
+.pied .bouton-contact{margin-top:14px;color:var(--encre)}
+.pied .bouton-contact:hover{color:var(--encre);text-decoration:none}
 .pied .bas span:last-child{opacity:.8}
 
 @media (max-width:640px){
@@ -464,18 +506,12 @@ main.entree{animation:entree .35s var(--courbe)}
   .org-boite,.org-dept{max-width:none;flex-basis:100%}
 }
 
-/* ---------- Contenus provisoires de démonstration ---------- */
-.provisoire{position:relative;display:flow-root;border:1px dashed #e3c94a;background:#fffcea;border-radius:var(--rayon);padding:30px 22px 8px;margin:6px 0 22px}
-.provisoire::before{content:"Texte provisoire";position:absolute;top:-11px;left:16px;background:#fff3a8;color:#5a4a00;font-size:12px;font-weight:600;letter-spacing:.3px;padding:2px 10px;border-radius:20px;border:1px solid #e3c94a}
-.provisoire > :first-child{margin-top:0}
-.badge-prov{display:inline-block;vertical-align:middle;background:#fff3a8;color:#5a4a00;font-family:var(--corps);font-size:11.5px;font-weight:600;line-height:1.5;padding:0 8px;border-radius:20px;border:1px solid #e3c94a;white-space:nowrap}
-.avertissement-exemple{background:#fffcea;border-left:4px solid #e3c94a;color:#5a4a00;font-size:14.5px;padding:10px 14px;border-radius:0 var(--rayon) var(--rayon) 0}
-.mot-provisoire{font-size:13px;color:#ffd9dc;margin:-14px 0 22px;font-style:italic}
 .portrait .rang{display:block;margin-top:12px;color:var(--vert);font-weight:600;font-size:13.5px}
 .portrait .rang + h3{margin-top:2px}
-.demarches{display:grid;gap:16px;margin:18px 0 8px}
-.demarche{background:#fff;border:1px solid var(--trait);border-left:4px solid var(--bleu);border-radius:var(--rayon);padding:16px 20px}
-.demarche h2{margin-top:0!important;font-size:19px!important}
+.demarches{margin:8px 0 24px;counter-reset:demarche}
+.demarche{padding:22px 0;border-top:1px solid var(--trait)}
+.demarche:last-child{border-bottom:1px solid var(--trait)}
+.demarche h2{margin-top:0!important;font-size:20px!important}
 .demarche p{margin:6px 0}
 .chiffres{list-style:none!important;padding:0!important;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0 20px}
 .chiffres li{background:#fff;border:1px solid var(--trait);border-radius:var(--rayon);padding:16px;text-align:center;margin:0!important}

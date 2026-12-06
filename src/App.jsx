@@ -43,7 +43,7 @@ export default function App() {
       <a className="lien-evitement" href="#contenu" onClick={(ev) => { ev.preventDefault(); document.getElementById('contenu').focus(); }}>Aller au contenu</a>
       {/* Bandeau de démonstration : supprimer ces 3 lignes à la mise en ligne définitive */}
       <div className="bandeau-demo" role="note">
-        Version de démonstration : les « textes provisoires » et les images d’illustration seront remplacés par les contenus officiels.
+        <b>Version de démonstration</b><span className="detail"> : les textes et les images seront remplacés par les contenus officiels.</span>
       </div>
       <Entete groupeActif={groupe} />
       {/* La clé change à chaque page : l'animation d'entrée se rejoue */}

@@ -2,63 +2,101 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ACTUALITES } from '../contenu/actualites.js';
 import { EVENEMENTS, PAGES, PROGRAMMES, TEXTES } from '../contenu/pages.js';
 import { SITE } from '../contenu/site.js';
-import { Arbre, Icone, IconeDoc, Provisoire, Visuel } from '../composants/Dessins.jsx';
+import { Arbre, Icone, IconeDoc, Visuel } from '../composants/Dessins.jsx';
 import { couper, dateLongue, jour, moisCourt, texteBrut, useMouvementReduit } from '../outils.js';
 
 const DUREE = 7000;
 
-/* ---------- À la une : carrousel d'actualités ---------- */
-function ALaUne({ actus }) {
+/* ---------- Actualités : carrousel ----------
+   Défile seul toutes les 7 s ; s'arrête au survol, au focus, ou si le
+   visiteur a demandé moins d'animations. */
+function Actualites({ actus }) {
   const [index, setIndex] = useState(0);
   const [sortie, setSortie] = useState(false);
-  const [pause, setPause] = useState(false);
-  const [cycle, setCycle] = useState(0); /* relance l'animation de la barre */
+  const [survol, setSurvol] = useState(false);
+  const [cycle, setCycle] = useState(0);     /* relance la barre de progression */
   const reduit = useMouvementReduit();
   const minuterie = useRef(null);
+  const enLecture = !survol && !reduit && actus.length > 1;
 
   const aller = useCallback((n) => {
     const suivant = (n + actus.length) % actus.length;
     if (reduit) { setIndex(suivant); setCycle((c) => c + 1); return; }
     setSortie(true);
-    setTimeout(() => { setIndex(suivant); setSortie(false); setCycle((c) => c + 1); }, 280);
+    setTimeout(() => { setIndex(suivant); setSortie(false); setCycle((c) => c + 1); }, 260);
   }, [actus.length, reduit]);
 
   useEffect(() => {
     clearTimeout(minuterie.current);
-    if (!pause && !reduit && actus.length > 1) {
-      minuterie.current = setTimeout(() => aller(index + 1), DUREE);
-    }
+    if (enLecture) { minuterie.current = setTimeout(() => aller(index + 1), DUREE); }
     return () => clearTimeout(minuterie.current);
-  }, [index, pause, reduit, cycle, aller, actus.length]);
+  }, [index, enLecture, cycle, aller]);
 
   const a = actus[index];
   return (
-    <section className={`une${pause ? ' pause' : ''}`} aria-roledescription="carrousel" aria-label="À la une" style={{ '--duree': `${DUREE}ms` }}>
-      <div className="conteneur">
-        <div className="texte" onMouseEnter={() => setPause(true)} onMouseLeave={() => setPause(false)}
-          onFocus={() => setPause(true)} onBlur={() => setPause(false)}>
-          <div className={`diapo${sortie ? ' sortie' : ''}`} aria-live="polite">
-            <span className="date">{dateLongue(a.date)}</span>
-            <h1><a href={`#/article/${a.slug}`}>{a.titre}</a></h1>
-            <p>{couper(a.resume, 34)}</p>
-            <a className="bouton" href={`#/article/${a.slug}`}>Lire l’article</a>
+    <section className="section conteneur carrousel" aria-labelledby="t-actus" aria-roledescription="carrousel"
+      style={{ '--duree': `${DUREE}ms` }}>
+      <div className="tete-section">
+        <h2 id="t-actus">Actualités</h2>
+        <a className="lien-fort" href="#/actualites">Toutes les actualités</a>
+      </div>
+
+      <div className={`carte-une${enLecture ? '' : ' pause'}`}
+        onMouseEnter={() => setSurvol(true)} onMouseLeave={() => setSurvol(false)}
+        onFocus={() => setSurvol(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) { setSurvol(false); } }}>
+        <a className={`diapo${sortie ? ' sortie' : ''}`} href={`#/article/${a.slug}`}
+          aria-roledescription="diapositive" aria-label={`${index + 1} sur ${actus.length}`}>
+          <div className="visuel"><Visuel image={a.image} /></div>
+          <div className="texte" aria-live={enLecture ? 'off' : 'polite'}>
+            <span className="date-texte">{dateLongue(a.date)}</span>
+            <h3>{a.titre}</h3>
+            <p>{couper(a.resume, 32)}</p>
+            <span className="lire">Lire l’article <span aria-hidden="true">→</span></span>
           </div>
-          {actus.length > 1 && (
-            <div className="commandes">
-              <div className="progres" role="tablist" aria-label="Choisir une actualité">
-                {actus.map((x, i) => (
-                  <button key={`${x.slug}-${i === index ? cycle : 0}`} type="button" role="tab" aria-selected={i === index}
-                    aria-label={`Actualité ${i + 1} sur ${actus.length}`}
-                    className={i === index ? 'actif' : i < index ? 'vu' : undefined}
-                    onClick={() => aller(i)}><span /></button>
-                ))}
-              </div>
-              <div className="fleches">
-                <button type="button" aria-label="Actualité précédente" onClick={() => aller(index - 1)}>‹</button>
-                <button type="button" aria-label="Actualité suivante" onClick={() => aller(index + 1)}>›</button>
-              </div>
+        </a>
+
+        {actus.length > 1 && (
+          <div className="commandes">
+            <ol className="onglets">
+              {actus.map((x, i) => (
+                <li key={`${x.slug}-${i === index ? cycle : 0}`}>
+                  <button type="button" onClick={() => aller(i)} aria-current={i === index ? 'true' : undefined}
+                    className={i === index ? 'actif' : undefined}>
+                    <span className="barre" aria-hidden="true"><span /></span>
+                    <span className="date-texte">{dateLongue(x.date)}</span>
+                    <span className="titre-onglet">{x.titre}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <div className="fleches">
+              <button type="button" aria-label="Actualité précédente" onClick={() => aller(index - 1)}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+              </button>
+              <button type="button" aria-label="Actualité suivante" onClick={() => aller(index + 1)}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+              </button>
             </div>
-          )}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Une : message institutionnel fixe ---------- */
+function Une() {
+  return (
+    <section className="une" aria-labelledby="t-une">
+      <div className="conteneur">
+        <div className="texte">
+          <p className="surtitre">{SITE.pays} · {SITE.sigle}</p>
+          <h1 id="t-une">Moderniser l’État pour mieux servir chaque citoyen</h1>
+          <p>Le Commissariat au Développement Institutionnel élabore la politique nationale de modernisation de l’État, pilote le Programme de Développement Institutionnel et accompagne les administrations dans leurs réformes.</p>
+          <div className="actions">
+            <a className="bouton" href="#/mission">Découvrir notre mission</a>
+            <a className="bouton contour" href="#/demarches-administratives">Démarches administratives</a>
+          </div>
         </div>
         <Arbre />
       </div>
@@ -67,14 +105,12 @@ function ALaUne({ actus }) {
 }
 
 export default function Accueil() {
-  const une = ACTUALITES.slice(0, 4);
-  const [grande, ...autres] = ACTUALITES.slice(0, 4);
   const evenements = EVENEMENTS.slice(0, 4);
   const mot = PAGES['mot-du-commissaire'];
 
   return (
     <>
-      <ALaUne actus={une} />
+      <Une />
 
       <nav className="conteneur acces" aria-label="Accès rapides">
         <ul>
@@ -85,31 +121,7 @@ export default function Accueil() {
         </ul>
       </nav>
 
-      <section className="section conteneur" aria-labelledby="t-actus">
-        <div className="tete-section">
-          <h2 id="t-actus">Actualités</h2>
-          <a className="lien-fort" href="#/actualites">Toutes les actualités</a>
-        </div>
-        <div className="actus">
-          <article className="actu-grande">
-            <a href={`#/article/${grande.slug}`}>
-              <div className="visuel"><Visuel image={grande.image} /></div>
-              <h3>{grande.titre}</h3>
-              <p><span className="date-texte">{dateLongue(grande.date)}</span> – {couper(grande.resume, 30)}</p>
-            </a>
-          </article>
-          <ul className="actu-liste">
-            {autres.map((x) => (
-              <li key={x.slug}>
-                <a href={`#/article/${x.slug}`}>
-                  <div className="vignette"><Visuel image={x.image} /></div>
-                  <div><span className="date-texte">{dateLongue(x.date)}</span><h3>{x.titre}</h3></div>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      <Actualites actus={ACTUALITES.slice(0, 4)} />
 
       <section className="mot" aria-labelledby="t-mot">
         <div className="conteneur">
@@ -117,7 +129,6 @@ export default function Accueil() {
           <blockquote>
             <p className="titre-mot" id="t-mot">Mot du Commissaire</p>
             <p className="citation" dangerouslySetInnerHTML={{ __html: mot.citation }} />
-            {mot.citationProvisoire && <p className="mot-provisoire">Texte provisoire, en attente du message officiel du Commissaire.</p>}
             <footer>
               <span><b>{SITE.commissaire.nom}</b><span>{SITE.commissaire.titre}</span></span>
               <a className="bouton" href="#/mot-du-commissaire">Lire le message</a>
@@ -159,7 +170,7 @@ export default function Accueil() {
                 <li key={x.titre}>
                   <a href={x.lien || '#/evenements'}>
                     <span className="calendrier"><i>{moisCourt(x.date)}</i><b>{jour(x.date) || '…'}</b></span>
-                    <span><strong>{x.titre}</strong><small>{x.lieu} <Provisoire si={x.exemple} /></small></span>
+                    <span><strong>{x.titre}</strong><small>{x.lieu}</small></span>
                   </a>
                 </li>
               ))}
