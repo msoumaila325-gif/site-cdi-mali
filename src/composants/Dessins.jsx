@@ -1,3 +1,4 @@
+import { motion } from 'motion/react';
 /* Dessins du site : l'arbre du logo et les icônes. */
 
 const VERT = '#13930a';
@@ -30,9 +31,10 @@ const BRANCHES = [
 ];
 
 /** Grand arbre inspiré du logo. animee=true : les feuilles poussent une à une. */
-export function Arbre({ animee = true, decoratif = false, className = 'arbre', id = 'tronc' }) {
+export function Arbre({ animee = true, decoratif = false, className = 'arbre', id = 'tronc', style }) {
+  /* motion.svg : permet d'animer l'arbre (effet de profondeur au défilement) */
   return (
-    <svg className={className} viewBox="0 0 400 480" role={decoratif ? undefined : 'img'}
+    <motion.svg className={className} style={style} viewBox="0 0 400 480" role={decoratif ? undefined : 'img'}
       aria-hidden={decoratif || undefined}
       aria-label={decoratif ? undefined : 'Arbre du Commissariat au Développement Institutionnel'}>
       <defs>
@@ -53,7 +55,7 @@ export function Arbre({ animee = true, decoratif = false, className = 'arbre', i
           <path className={animee ? 'feuille' : undefined} style={animee ? { '--i': i } : undefined} fill={c} d={feuille(s)} />
         </g>
       ))}
-    </svg>
+    </motion.svg>
   );
 }
 

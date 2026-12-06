@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+import { motion } from 'motion/react';
+import { Apparait, Cascade, Element, MotsRevele, useDefilement, useLie } from './Anime.jsx';
 import { CONTACT, MENU, SITE } from '../contenu/site.js';
 import { Arbre, Icone } from './Dessins.jsx';
+
+/* Trait vert sous la rubrique active : il glisse d'une rubrique à l'autre */
+const Soulignement = () => <motion.span className="soulignement" layoutId="soulignement" transition={{ type: 'spring', stiffness: 380, damping: 34 }} />;
 
 /* Même seuil que la règle CSS « @media (max-width:980px) » */
 const MOBILE = '(max-width:980px)';
@@ -102,7 +107,7 @@ export function Entete({ groupeActif }) {
         <nav ref={nav} className={`nav${menuOuvert ? ' ouvert' : ''}`} aria-label="Menu principal">
           <div className="conteneur">
             <ul className="menu" id="menu" onClick={fermerSousMenuSouris} onKeyDown={fermerSousMenuClavier}>
-              <li className={groupeActif === 'accueil' ? 'actif' : undefined}><a href="#/">Accueil</a></li>
+              <li className={groupeActif === 'accueil' ? 'actif' : undefined}><a href="#/">Accueil{groupeActif === 'accueil' && <Soulignement />}</a></li>
               {MENU.map((g) => (
                 <li key={g.id} className={[groupeActif === g.id && 'actif', deplie === g.id && 'deplie'].filter(Boolean).join(' ') || undefined}>
                   {g.enfants ? (
@@ -112,12 +117,12 @@ export function Entete({ groupeActif }) {
                         onClick={(ev) => {
                           /* Sur mobile, le titre du groupe ouvre/ferme son sous-menu */
                           if (window.matchMedia(MOBILE).matches) { ev.preventDefault(); setDeplie(deplie === g.id ? null : g.id); }
-                        }}>{g.titre}<Icone.fleche /></a>
+                        }}>{g.titre}<Icone.fleche />{groupeActif === g.id && <Soulignement />}</a>
                       <ul className="sous">
                         {g.enfants.map((e) => <li key={e.id}><a href={`#/${e.id}`}>{e.titre}</a></li>)}
                       </ul>
                     </>
-                  ) : <a href={`#/${g.id}`}>{g.titre}</a>}
+                  ) : <a href={`#/${g.id}`}>{g.titre}{groupeActif === g.id && <Soulignement />}</a>}
                 </li>
               ))}
               {/* Sur mobile, le bouton de l'en-tête est masqué : le contact passe dans le menu */}
@@ -139,11 +144,16 @@ export function Entete({ groupeActif }) {
 /* ===================== Pied de page ===================== */
 export function PiedDePage() {
   const cdi = MENU.find((g) => g.id === 'cdi');
+  /* Les trois bandes du drapeau se tracent l'une après l'autre en arrivant au pied de page */
+  const [ref, p] = useDefilement('start end', 'start 55%');
+  const b1 = useLie(p, [0, 0.4], [0, 1]);
+  const b2 = useLie(p, [0.3, 0.7], [0, 1]);
+  const b3 = useLie(p, [0.6, 1], [0, 1]);
   return (
-    <footer className="pied">
-      <div className="bandes" aria-hidden="true"><i /><i /><i /></div>
-      <div className="conteneur">
-        <div className="marque">
+    <footer ref={ref} className="pied">
+      <div className="bandes" aria-hidden="true"><motion.i style={{ scaleX: b1 }} /><motion.i style={{ scaleX: b2 }} /><motion.i style={{ scaleX: b3 }} /></div>
+      <Cascade className="conteneur" pas={0.14} delai={0.2}>
+        <Element className="marque" effet="flou">
           <img src="images/logo.jpg" alt="" />
           <div>
             <b>{SITE.nom}</b>
@@ -151,12 +161,12 @@ export function PiedDePage() {
             <p>{SITE.adresse}<br />{SITE.telephones.join(' | ')}<br /><a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
             <a className="bouton bouton-contact" href={`#/${CONTACT.id}`}>{CONTACT.titre}</a>
           </div>
-        </div>
-        <div>
+        </Element>
+        <Element effet="monte">
           <h2>Le Commissariat</h2>
           <ul>{cdi.enfants.map((r) => <li key={r.id}><a href={`#/${r.id}`}>{r.titre}</a></li>)}</ul>
-        </div>
-        <div>
+        </Element>
+        <Element effet="monte">
           <h2>Liens utiles</h2>
           <ul>
             <li><a href="https://sgg-mali.ml/fr/accueil.html" target="_blank" rel="noopener noreferrer">Secrétariat Général du Gouvernement</a></li>
@@ -165,8 +175,8 @@ export function PiedDePage() {
             <li><a href="#/aide">Aide / Mode d’emploi</a></li>
             <li><a href="#/mentions-legales">Mentions légales</a></li>
           </ul>
-        </div>
-      </div>
+        </Element>
+      </Cascade>
       <div className="bas">
         <div className="conteneur">
           <span>© {new Date().getFullYear()} {SITE.nom} – {SITE.pays}</span>
@@ -179,16 +189,24 @@ export function PiedDePage() {
 
 /* ===================== Bandeau de titre des pages intérieures ===================== */
 export function TetePage({ fil = [], titre, sousTitre }) {
+  /* Au défilement, le titre remonte et s'efface, l'arbre décoratif tourne */
+  const [ref, p] = useDefilement('start start', 'end start');
+  const yTexte = useLie(p, [0, 1], [0, -60]);
+  const opTexte = useLie(p, [0, 0.9], [1, 0]);
+  const rotDeco = useLie(p, [0, 1], [0, 25]);
+  const yDeco = useLie(p, [0, 1], [0, 70]);
   return (
-    <div className="tete-page">
+    <div ref={ref} className="tete-page">
       <div className="conteneur">
-        <Arbre animee={false} decoratif className="deco" id="deco" />
-        <nav className="fil" aria-label="Fil d’Ariane">
-          <a href="#/">Accueil</a>
-          {fil.map((f) => <span key={f.titre}> / {f.lien ? <a href={f.lien}>{f.titre}</a> : f.titre}</span>)}
-        </nav>
-        <h1>{titre}</h1>
-        {sousTitre && <p className="sous-titre">{sousTitre}</p>}
+        <Arbre animee={false} decoratif className="deco" id="deco" style={{ rotate: rotDeco, y: yDeco }} />
+        <motion.div style={{ y: yTexte, opacity: opTexte }}>
+          <Apparait as="nav" effet="rideau" auChargement delai={0.05} duree={0.8} className="fil" aria-label="Fil d’Ariane">
+            <a href="#/">Accueil</a>
+            {fil.map((f) => <span key={f.titre}> / {f.lien ? <a href={f.lien}>{f.titre}</a> : f.titre}</span>)}
+          </Apparait>
+          <MotsRevele as="h1" auChargement delai={0.15} pas={0.05} texte={titre} />
+          {sousTitre && <Apparait as="p" effet="flou" auChargement delai={0.45} className="sous-titre">{sousTitre}</Apparait>}
+        </motion.div>
       </div>
     </div>
   );
@@ -204,7 +222,7 @@ export function PageInterieure({ groupe, rubriqueId, titre, sousTitre, filSupple
       <TetePage fil={fil} titre={titre} sousTitre={sousTitre} />
       <div className={`conteneur interieur${groupe && groupe.enfants ? '' : ' seul'}`}>
         {groupe && groupe.enfants ? (
-          <nav className="lateral" aria-label={groupe.titre}>
+          <Apparait as="nav" auChargement effet="gauche" delai={0.25} className="lateral" aria-label={groupe.titre}>
             <h2>{groupe.titre}</h2>
             <ul>
               {groupe.enfants.map((e) => (
@@ -212,9 +230,9 @@ export function PageInterieure({ groupe, rubriqueId, titre, sousTitre, filSupple
                   aria-current={e.id === rubriqueId ? 'page' : undefined}>{e.titre}</a></li>
               ))}
             </ul>
-          </nav>
+          </Apparait>
         ) : null}
-        <div>{children}</div>
+        <Apparait auChargement delai={0.3}>{children}</Apparait>
       </div>
     </>
   );

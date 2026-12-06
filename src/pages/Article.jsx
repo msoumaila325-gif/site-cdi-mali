@@ -1,6 +1,7 @@
 import { ACTUALITES } from '../contenu/actualites.js';
 import { MENU } from '../contenu/site.js';
 import { Html, PageInterieure } from '../composants/Cadre.jsx';
+import { Apparait } from '../composants/Anime.jsx';
 import { Visuel } from '../composants/Dessins.jsx';
 import { dateLongue } from '../outils.js';
 import Introuvable from './Introuvable.jsx';
@@ -18,7 +19,7 @@ export default function Article({ slug }) {
       filSupplementaire={[{ titre: 'Actualités', lien: '#/actualites' }]}>
       <article className="article">
         <p className="meta">Publié le {dateLongue(a.date)}</p>
-        {a.image && <figure className="image"><Visuel image={a.image} alt="" /></figure>}
+        {a.image && <Apparait as="figure" className="image" effet="volet" duree={1}><Visuel image={a.image} alt="" /></Apparait>}
         <Html html={a.corps} />
       </article>
       <nav className="suite-articles" aria-label="Autres actualités">

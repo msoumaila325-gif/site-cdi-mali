@@ -3,7 +3,9 @@ import { ACTUALITES } from '../contenu/actualites.js';
 import { ANCIENS_COMMISSAIRES, DOCUMENTS, EVENEMENTS, PAGES, PROGRAMMES, TEXTES } from '../contenu/pages.js';
 import { SITE, trouverRubrique } from '../contenu/site.js';
 import { Html, PageInterieure } from '../composants/Cadre.jsx';
-import { IconeDoc, Visuel } from '../composants/Dessins.jsx';
+import { motion } from 'motion/react';
+import { Apparait, Cascade, COURBE, Element } from '../composants/Anime.jsx';
+import { Arbre, IconeDoc, Visuel } from '../composants/Dessins.jsx';
 import { couper, dateLongue, jour, moisCourt, periode, rechercher, texteBrut } from '../outils.js';
 import Introuvable from './Introuvable.jsx';
 
@@ -27,51 +29,112 @@ function Organigramme() {
   );
 }
 
-function CarteArticle({ a }) {
+/* Décalage d'apparition des éléments d'une liste (plafonné) */
+const pas = (i) => Math.min(i, 6) * 0.06;
+
+/* Image dévoilée de bas en haut, en suivant l'apparition de sa carte */
+const VOLET = {
+  cache: { clipPath: 'inset(100% 0 0 0)' },
+  visible: { clipPath: 'inset(0% 0 0 0)', transition: { duration: 0.9, ease: COURBE, delay: 0.15 } }
+};
+/* Page de calendrier qui se rabat */
+const BASCULE = {
+  cache: { rotateX: -90, transformPerspective: 600 },
+  visible: { rotateX: 0, transformPerspective: 600, transition: { type: 'spring', stiffness: 140, damping: 14, delay: 0.15 } }
+};
+
+function CarteArticle({ a, i = 0 }) {
   return (
-    <a className="carte-article" href={`#/article/${a.slug}`}>
-      <div className="vignette"><Visuel image={a.image} /></div>
+    <Apparait as="a" delai={pas(i)} className="carte-article" href={`#/article/${a.slug}`}>
+      <motion.div className="vignette" variants={VOLET}><Visuel image={a.image} /></motion.div>
       <div>
         <span className="date-texte">{dateLongue(a.date)}</span>
         <h3>{a.titre}</h3>
         <p>{couper(a.resume, 40)}</p>
         <span className="lien-fort">Lire l’article</span>
       </div>
-    </a>
+    </Apparait>
   );
 }
 
 function Vide({ children }) { return <p className="vide">{children}</p>; }
 
 /* ---------- Contact ---------- */
+const MOTIFS = ['Demande d’appui', 'Avis technique', 'Documentation', 'Rendez-vous', 'Autre'];
+
+const Ico = {
+  tel: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" /></svg>,
+  mail: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm0 2v.4l8 5 8-5V7H4zm16 2.75-7.47 4.67a1 1 0 0 1-1.06 0L4 9.75V17h16z" /></svg>,
+  lieu: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 1 7 7c0 5.25-7 13-7 13S5 14.25 5 9a7 7 0 0 1 7-7zm0 4.5A2.5 2.5 0 1 0 12 11.5 2.5 2.5 0 0 0 12 6.5z" /></svg>,
+  heure: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm1 3v4.6l3.2 1.9-1 1.7L11 12.7V7z" /></svg>,
+  envoi: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20.5V14l9-2-9-2V3.5L22 12z" /></svg>
+};
+
 function Contact() {
   const [envoye, setEnvoye] = useState(false);
+  const [motif, setMotif] = useState(MOTIFS[0]);
   const envoyer = (ev) => {
     ev.preventDefault();
     const f = ev.target;
-    const sujet = encodeURIComponent(f.objet.value);
+    const sujet = encodeURIComponent(`[${motif}] ${f.objet.value}`);
     const corps = encodeURIComponent(`${f.message.value}\n\n${f.nom.value}\n${f.courriel.value}`);
     window.location.href = `mailto:${SITE.email}?subject=${sujet}&body=${corps}`;
     setEnvoye(true);
   };
+  const canaux = [
+    { cle: 'tel', titre: 'Téléphone', valeur: SITE.telephones[0], detail: SITE.telephones.slice(1).join(' · '), lien: `tel:${SITE.telephones[0].replace(/[^\d+]/g, '')}`, couleur: 'var(--vert)' },
+    { cle: 'mail', titre: 'E-mail', valeur: SITE.email, detail: 'Réponse sous quelques jours ouvrés', lien: `mailto:${SITE.email}`, couleur: 'var(--jaune)' },
+    { cle: 'lieu', titre: 'Adresse', valeur: 'Dar-Salam, Bamako', detail: SITE.adresse.replace(', Bamako', ''), lien: `https://www.openstreetmap.org/search?query=${encodeURIComponent('Dar Salam, Bamako, Mali')}`, couleur: 'var(--rouge)' }
+  ];
   return (
-    <div className="contact-grille">
-      <div className="coordonnees">
-        <dl>
-          <dt>Adresse</dt><dd>{SITE.adresse}</dd>
-          <dt>Téléphone</dt><dd>{SITE.telephones.map((t) => <span key={t} style={{ display: 'block' }}>{t}</span>)}</dd>
-          <dt>Courriel</dt><dd><a href={`mailto:${SITE.email}`}>{SITE.email}</a></dd>
-          <dt>Facebook</dt><dd><a href={SITE.facebook} target="_blank" rel="noopener noreferrer">Page officielle du CDI</a></dd>
-        </dl>
+    <div className="contact">
+      <Cascade as="ul" className="canaux" pas={0.1} auChargement delai={0.35}>
+        {canaux.map((c) => (
+          <Element as="li" key={c.cle} effet="bascule">
+            <a href={c.lien} style={{ '--c': c.couleur }} {...(c.cle === 'lieu' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+              <span className="pastille">{Ico[c.cle]}</span>
+              <small>{c.titre}</small>
+              <b>{c.valeur}</b>
+              <span className="detail">{c.detail}</span>
+            </a>
+          </Element>
+        ))}
+      </Cascade>
+
+      <div className="contact-grille">
+        <Apparait as="aside" className="infos-contact" effet="gauche" auChargement delai={0.6}>
+          <Arbre animee={false} decoratif className="deco" id="deco-contact" />
+          <h2>Accueil du public</h2>
+          <ul className="horaires">
+            <li><span>Lundi – jeudi</span><b>8 h – 16 h</b></li>
+            <li><span>Vendredi</span><b>8 h – 12 h 30</b></li>
+            <li><span>Samedi – dimanche</span><b>Fermé</b></li>
+          </ul>
+          <p className="note">{Ico.heure} Pour une audience avec le Commissaire, précisez l’objet de la rencontre : le Secrétariat vous recontacte.</p>
+          <a className="lien-fb" href={SITE.facebook} target="_blank" rel="noopener noreferrer">Suivre l’actualité du CDI sur Facebook →</a>
+        </Apparait>
+
+        <Apparait as="form" className="formulaire" effet="monte" auChargement delai={0.7} onSubmit={envoyer}>
+          <div className="plein tete-form">
+            <h2>Écrire au Commissariat</h2>
+            <p>Tous les champs sont obligatoires.</p>
+          </div>
+          {envoye && <p className="message-ok" role="status">Votre logiciel de messagerie s’est ouvert avec votre message. Il ne reste qu’à l’envoyer.</p>}
+          <fieldset className="plein motifs">
+            <legend>Motif de votre demande</legend>
+            {MOTIFS.map((m) => (
+              <label key={m} className={motif === m ? 'choisi' : undefined}>
+                <input type="radio" name="motif" value={m} checked={motif === m} onChange={() => setMotif(m)} />{m}
+              </label>
+            ))}
+          </fieldset>
+          <div><label htmlFor="c-nom">Nom et prénom</label><input id="c-nom" name="nom" required autoComplete="name" placeholder="Ex. Aminata Traoré" /></div>
+          <div><label htmlFor="c-mail">Adresse e-mail</label><input id="c-mail" name="courriel" type="email" required autoComplete="email" placeholder="nom@exemple.ml" /></div>
+          <div className="plein"><label htmlFor="c-objet">Objet</label><input id="c-objet" name="objet" required placeholder="En une phrase" /></div>
+          <div className="plein"><label htmlFor="c-msg">Message</label><textarea id="c-msg" name="message" rows="6" required placeholder="Décrivez votre demande, la structure concernée et vos coordonnées téléphoniques si besoin." /></div>
+          <div className="plein envoi"><button className="bouton bleu" type="submit">Envoyer le message {Ico.envoi}</button></div>
+        </Apparait>
       </div>
-      <form className="formulaire" onSubmit={envoyer}>
-        {envoye && <p className="message-ok" role="status">Votre logiciel de messagerie s’est ouvert avec votre message. Il ne reste qu’à l’envoyer.</p>}
-        <div><label htmlFor="c-nom">Nom et prénom</label><input id="c-nom" name="nom" required autoComplete="name" /></div>
-        <div><label htmlFor="c-mail">Adresse e-mail</label><input id="c-mail" name="courriel" type="email" required autoComplete="email" /></div>
-        <div className="plein"><label htmlFor="c-objet">Objet</label><input id="c-objet" name="objet" required /></div>
-        <div className="plein"><label htmlFor="c-msg">Message</label><textarea id="c-msg" name="message" rows="6" required /></div>
-        <div className="plein"><button className="bouton bleu" type="submit">Écrire au CDI</button></div>
-      </form>
     </div>
   );
 }
@@ -119,7 +182,7 @@ export default function Rubrique({ id }) {
             {p.image && <figure className="image"><Visuel image={p.image} alt="" /></figure>}
             <Html html={p.corps} />
           </article>
-          {liees.length > 0 && <><h2 className="titre-liees">Actualités liées</h2>{liees.map((a) => <CarteArticle key={a.slug} a={a} />)}</>}
+          {liees.length > 0 && <><h2 className="titre-liees">Actualités liées</h2>{liees.map((a, i) => <CarteArticle key={a.slug} a={a} i={i} />)}</>}
         </PageInterieure>
       );
     }
@@ -127,22 +190,22 @@ export default function Rubrique({ id }) {
     case 'actualites':
       return (
         <PageInterieure {...commun} titre="Actualités" sousTitre="Ateliers, réformes et rendez-vous du Commissariat.">
-          {ACTUALITES.map((a) => <CarteArticle key={a.slug} a={a} />)}
+          {ACTUALITES.map((a, i) => <CarteArticle key={a.slug} a={a} i={i} />)}
         </PageInterieure>
       );
 
     case 'agenda':
       return (
         <PageInterieure {...commun} titre="Événements" sousTitre="Ateliers, rencontres et rendez-vous de la réforme de l’État.">
-          {EVENEMENTS.map((x) => (
-            <div className="evenement" key={x.titre}>
-              <span className="calendrier"><i>{moisCourt(x.date)}</i><b>{jour(x.date) || '…'}</b><em>{x.date.slice(0, 4)}</em></span>
+          {EVENEMENTS.map((x, i) => (
+            <Apparait className="evenement" key={x.titre} delai={pas(i)} effet="droite">
+              <motion.span className="calendrier" variants={BASCULE}><i>{moisCourt(x.date)}</i><b>{jour(x.date) || '…'}</b><em>{x.date.slice(0, 4)}</em></motion.span>
               <div>
                 <h3>{x.lien ? <a href={x.lien}>{x.titre}</a> : x.titre}</h3>
                 <small>{x.jour === null ? `${dateLongue(x.date)} (date à confirmer)` : periode(x.date, x.fin)}{x.lieu ? `, ${x.lieu}` : ''}</small>
                 <p>{x.texte}</p>
               </div>
-            </div>
+            </Apparait>
           ))}
         </PageInterieure>
       );
@@ -151,14 +214,14 @@ export default function Rubrique({ id }) {
       return (
         <PageInterieure {...commun} titre="Textes et Règlements" sousTitre="Les textes de création, d’organisation et de fonctionnement du Commissariat.">
           <ul className="documents">
-            {TEXTES.map((x) => (
-              <li key={x.titre}>
+            {TEXTES.map((x, i) => (
+              <Apparait as="li" key={x.titre} delai={pas(i)} effet="gauche">
                 <IconeDoc />
                 <div><span className="titre-doc">{x.titre}</span><small>{x.type} · {dateLongue(x.date)}{x.source ? ` · ${x.source}` : ''}</small></div>
                 {x.lien
                   ? <a className="telecharger" href={x.lien} target="_blank" rel="noopener noreferrer">Consulter</a>
                   : <span className="telecharger desactive" title="Le PDF de ce texte reste à ajouter">PDF à venir</span>}
-              </li>
+              </Apparait>
             ))}
           </ul>
         </PageInterieure>
@@ -168,14 +231,14 @@ export default function Rubrique({ id }) {
       return (
         <PageInterieure {...commun} titre="Politique Publique" sousTitre="Documents de politique et de stratégie liés à la modernisation de l’État.">
           {DOCUMENTS.length
-            ? <ul className="documents">{DOCUMENTS.map((x) => (
-              <li key={x.titre}>
+            ? <ul className="documents">{DOCUMENTS.map((x, i) => (
+              <Apparait as="li" key={x.titre} delai={pas(i)} effet="gauche">
                 <IconeDoc />
                 <div><span className="titre-doc">{x.titre}</span><small>{x.type ? `${x.type} · ` : ''}{dateLongue(x.date)}</small></div>
                 {x.lien
                   ? <a className="telecharger" href={x.lien} target="_blank" rel="noopener noreferrer">Télécharger</a>
                   : <span className="telecharger desactive" title="Le PDF de ce document reste à ajouter">PDF à venir</span>}
-              </li>))}</ul>
+              </Apparait>))}</ul>
             : <Vide><span className="a-completer">Documents à fournir par le CDI</span> (politique nationale de modernisation de l’État, documents du PDI, rapports…).</Vide>}
         </PageInterieure>
       );
@@ -184,7 +247,7 @@ export default function Rubrique({ id }) {
       return (
         <PageInterieure {...commun} titre="Anciens Commissaires" sousTitre="Les Commissaires qui se sont succédé à la tête du CDI depuis 2001.">
           {ANCIENS_COMMISSAIRES.length
-            ? <div className="galerie">{ANCIENS_COMMISSAIRES.map((x) => <div className="portrait" key={x.rang || x.nom}><div className="photo"><Visuel image={x.photo} alt={x.nom} /></div>{x.rang && <small className="rang">{x.rang}</small>}<h3>{x.exemple ? <span className="a-completer">{x.nom}</span> : x.nom}</h3><p>{x.periode}</p></div>)}</div>
+            ? <div className="galerie">{ANCIENS_COMMISSAIRES.map((x, i) => <Apparait className="portrait" key={x.rang || x.nom} delai={pas(i)} effet="zoom"><div className="photo"><Visuel image={x.photo} alt={x.nom} /></div>{x.rang && <small className="rang">{x.rang}</small>}<h3>{x.exemple ? <span className="a-completer">{x.nom}</span> : x.nom}</h3><p>{x.periode}</p></Apparait>)}</div>
             : <Vide><span className="a-completer">Liste à fournir par le CDI</span> : nom, période du mandat et photo de chaque ancien Commissaire.</Vide>}
         </PageInterieure>
       );
@@ -204,10 +267,10 @@ export function Recherche({ mots }) {
     <PageInterieure titre={`Recherche : « ${mots} »`} sousTitre={`${res.length} résultat${res.length > 1 ? 's' : ''}`}>
       {res.length ? (
         <ul className="resultats">
-          {res.map((x) => (
-            <li key={x.titre + x.lien}>
+          {res.map((x, i) => (
+            <Apparait as="li" key={x.titre + x.lien} delai={pas(i)} effet="flou">
               <a href={x.lien}><small>{x.type}{x.date ? ` · ${dateLongue(x.date)}` : ''}</small><strong>{x.titre}</strong><span>{x.texte}</span></a>
-            </li>
+            </Apparait>
           ))}
         </ul>
       ) : <Vide>Aucun résultat. Essayez avec d’autres mots, par exemple « décret », « ressources humaines » ou « PDI ».</Vide>}
