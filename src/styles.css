@@ -265,14 +265,13 @@ main{display:block;min-height:55vh}
 .liste-agenda a:hover strong{color:var(--bleu)}
 .liste-agenda small{color:var(--doux);font-size:13.5px}
 .plus{margin-top:14px;display:inline-block}
-/* Colonnes alignées (derniers articles | agenda + journaux) */
+/* Colonnes alignées (derniers articles | agenda) */
 .colonnes.alignees{align-items:stretch}
 .colonnes.alignees .colonne{display:flex;flex-direction:column}
 .tete-colonne{display:flex;align-items:baseline;justify-content:space-between;gap:16px;min-height:44px;margin-bottom:14px}
 .tete-colonne h2{margin:0!important}
 .tete-colonne .lien-fort{font-size:15px;white-space:nowrap}
 .colonnes.alignees .liste-docs{flex:1}
-.colonnes.alignees .bloc-journaux{margin-top:auto;padding-top:28px}
 .liste-docs small b{color:var(--bleu);font-weight:600}
 .liste-docs .doc-inactif{display:grid;grid-template-columns:38px 1fr;gap:14px;padding:16px 18px;color:var(--texte);align-items:start}
 .liste-docs .doc-inactif .titre-doc{color:var(--doux)}
@@ -282,16 +281,6 @@ main{display:block;min-height:55vh}
 .liste-agenda.compacte .calendrier b{font-size:21px;padding:5px 0 6px}
 .liste-agenda.compacte strong{font-size:15px}
 /* Journaux officiels étrangers */
-.journaux{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.journaux a{display:grid;grid-template-columns:38px 1fr 16px;gap:12px;align-items:center;padding:12px 14px;background:var(--blanc);border-radius:var(--rayon);box-shadow:var(--ombre);text-decoration:none;color:var(--texte);transition:transform .25s var(--courbe),box-shadow .25s}
-.journaux a:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(8,44,59,.06),0 14px 28px rgba(8,44,59,.12)}
-.journaux .drapeau-pays{display:block;width:38px;height:26px;border-radius:4px;box-shadow:0 0 0 1px rgba(8,44,59,.12),0 2px 5px rgba(8,44,59,.12);transition:transform .3s var(--courbe)}
-.journaux a:hover .drapeau-pays{transform:rotate(-4deg) scale(1.08)}
-.journaux b{display:block;color:var(--encre);font-size:15px}
-.journaux small{display:block;color:var(--doux);font-size:12.5px;overflow-wrap:anywhere}
-.journaux svg{width:16px;height:16px;fill:none;stroke:var(--doux);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s,transform .2s}
-.journaux a:hover svg{stroke:var(--bleu);transform:translate(2px,-2px)}
-@media (max-width:420px){.journaux{grid-template-columns:1fr}}
 .vide{background:var(--blanc);border-radius:var(--rayon);padding:20px;color:var(--doux)}
 
 /* =====================================================================

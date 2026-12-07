@@ -4,18 +4,10 @@ import { ACTUALITES } from '../contenu/actualites.js';
 import { EVENEMENTS, PAGES, PROGRAMMES, TEXTES } from '../contenu/pages.js';
 import { SITE } from '../contenu/site.js';
 import { Apparait, Cascade, CitationDefilement, COURBE, Element, MotsRevele, useDefilement, useLie } from '../composants/Anime.jsx';
-import { Arbre, Drapeau, Icone, IconeDoc, Visuel } from '../composants/Dessins.jsx';
+import { Arbre, Icone, IconeDoc, Visuel } from '../composants/Dessins.jsx';
 import { couper, dateLongue, jour, moisCourt, texteBrut, useMouvementReduit } from '../outils.js';
 
 const DUREE = 4500;
-
-/* Journaux officiels d'autres pays (liens externes, page d'accueil) */
-const JOURNAUX = [
-  { pays: 'Algérie', code: 'DZ', site: 'www.joradp.dz', lien: 'https://www.joradp.dz' },
-  { pays: 'Congo', code: 'CG', site: 'www.sgg.cg', lien: 'https://www.sgg.cg' },
-  { pays: 'Maroc', code: 'MA', site: 'www.sgg.gov.ma', lien: 'https://www.sgg.gov.ma' },
-  { pays: 'Sénégal', code: 'SN', site: 'www.jo.gouv.sn', lien: 'https://www.jo.gouv.sn' }
-];
 
 /* ---------- Actualités ----------
    L'actualité affichée reste en place jusqu'à ce qu'on en choisisse une
@@ -333,23 +325,6 @@ export default function Accueil() {
               ))}
             </Cascade>
 
-            <div className="bloc-journaux">
-              <div className="tete-colonne">
-                <Apparait as="h2" effet="rideau" duree={0.9}>Journaux officiels étrangers</Apparait>
-              </div>
-              <Cascade as="ul" className="journaux" pas={0.08} delai={0.15}>
-                {JOURNAUX.map((j) => (
-                  <Element as="li" key={j.pays} effet="zoom">
-                    <a href={j.lien} target="_blank" rel="noopener noreferrer">
-                      <Drapeau code={j.code} />
-                      <span><b>{j.pays}</b><small>{j.site}</small></span>
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
-                      <span className="sr"> (nouvel onglet)</span>
-                    </a>
-                  </Element>
-                ))}
-              </Cascade>
-            </div>
            </div>
         </div>
       </section>
