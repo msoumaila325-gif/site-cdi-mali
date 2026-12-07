@@ -119,7 +119,7 @@ function Contact() {
           <h2>Accueil du public</h2>
           <ul className="horaires">
             <li><span>Lundi – jeudi</span><b>8 h – 16 h</b></li>
-            <li><span>Vendredi</span><b>8 h – 12 h 30</b></li>
+            <li><span>Vendredi</span><b>8 h – 17 h 30</b></li>
             <li><span>Samedi – dimanche</span><b>Fermé</b></li>
           </ul>
           <p className="note">{Ico.heure} Pour une audience avec le Commissaire, précisez l’objet de la rencontre : le Secrétariat vous recontacte.</p>

@@ -100,7 +100,7 @@ export const PAGES = {
   <section class="demarche">
     <h2>3. Consulter le Centre de Documentation</h2>
     <p>Le Centre de Documentation et d’Informatique met à la disposition des chercheurs, étudiants et agents publics les textes, études et rapports relatifs à la réforme de l’État.</p>
-    <p><strong>Horaires :</strong> du lundi au jeudi de 8 h à 16 h, le vendredi de 8 h à 12 h 30.</p>
+    <p><strong>Horaires :</strong> du lundi au jeudi de 8 h à 16 h, le vendredi de 8 h à 17 h 30.</p>
   </section>
   <section class="demarche">
     <h2>4. Demander un rendez-vous</h2>
