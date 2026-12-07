@@ -111,3 +111,56 @@ export const Icone = {
     <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path fill="currentColor" d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.7V4.4c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.1v2.4H7.6V14h2.8v8h3.1z" /></svg>
   )
 };
+
+/* ---------- Drapeaux (journaux officiels étrangers) ----------
+   Dessins simplifiés, en SVG, pour rester nets à toutes les tailles. */
+const etoile = (cx, cy, r, ri = r * 0.382) => Array.from({ length: 10 }, (_, k) => {
+  const a = (Math.PI / 5) * k - Math.PI / 2;
+  const rr = k % 2 === 0 ? r : ri;
+  return `${(cx + rr * Math.cos(a)).toFixed(2)},${(cy + rr * Math.sin(a)).toFixed(2)}`;
+}).join(' ');
+
+/* étoile à cinq branches tracée d'un seul trait (drapeau du Maroc) */
+const pentagramme = (cx, cy, r) => [0, 2, 4, 1, 3].map((k) => {
+  const a = (2 * Math.PI / 5) * k - Math.PI / 2;
+  return `${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}`;
+}).join(' ');
+
+const DRAPEAUX = {
+  DZ: (
+    <>
+      <rect width="30" height="20" fill="#fff" />
+      <rect width="15" height="20" fill="#006233" />
+      <circle cx="15" cy="10" r="5" fill="#d21034" />
+      <circle cx="16.3" cy="10" r="4" fill="#fff" />
+      <polygon points={etoile(17.6, 10, 2.2)} fill="#d21034" />
+    </>
+  ),
+  CG: (
+    <>
+      <rect width="30" height="20" fill="#fbde4a" />
+      <polygon points="0,0 20,0 0,20" fill="#009543" />
+      <polygon points="30,0 30,20 10,20" fill="#dc241f" />
+    </>
+  ),
+  MA: (
+    <>
+      <rect width="30" height="20" fill="#c1272d" />
+      <polygon points={pentagramme(15, 10.6, 5.4)} fill="none" stroke="#006233" strokeWidth="0.9" strokeLinejoin="round" />
+    </>
+  ),
+  SN: (
+    <>
+      <rect width="10" height="20" fill="#00853f" />
+      <rect x="10" width="10" height="20" fill="#fdef42" />
+      <rect x="20" width="10" height="20" fill="#e31b23" />
+      <polygon points={etoile(15, 10.3, 3.4)} fill="#00853f" />
+    </>
+  )
+};
+
+export function Drapeau({ code, className = 'drapeau-pays' }) {
+  const dessin = DRAPEAUX[code];
+  if (!dessin) { return null; }
+  return <svg className={className} viewBox="0 0 30 20" aria-hidden="true" preserveAspectRatio="xMidYMid slice">{dessin}</svg>;
+}

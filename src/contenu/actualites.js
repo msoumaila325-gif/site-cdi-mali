@@ -6,8 +6,12 @@
    premier.
    - slug  : adresse de la page (minuscules, tirets, sans accents)
    - date  : AAAA-MM-JJ
-   - image : chemin d'une photo placée dans public/images/actualites/
+   - image : chemin d'une photo. Ranger les photos d'une actualité dans
+             son propre dossier : public/images/actualites/actuN/
              (laisser '' s'il n'y a pas de photo)
+   - alaune : true   => actualité mise en avant sur l'accueil (avant les autres)
+   - photos : [ … ]  => galerie « Retour en images » en bas de l'article
+   - legende : texte sous la grande photo de l'article
    - exemple : true  => actualité FICTIVE de démonstration (repère dans
                le code uniquement, rien ne s'affiche). À supprimer quand
                le CDI aura publié assez de vraies actualités.
@@ -32,15 +36,28 @@ export const ACTUALITES = [
   {
     slug: 'avant-projet-de-texte-epef',
     date: '2026-11-24',
+    alaune: true,
     titre: 'Examen de l’avant-projet de texte relatif aux Établissements publics à caractère économique et financier',
-    image: 'images/actualites/epef.svg',
+    image: 'images/actualites/actu1/924261833_122136212817165909_2518869434645504912_n.jpg',
+    legende: 'Ouverture de l’atelier, le 24 novembre 2026, dans la salle de conférence du CDI.',
+    photos: [
+      'images/actualites/actu1/924261833_122136212817165909_2518869434645504912_n.jpg',
+      'images/actualites/actu1/928178623_122136212685165909_3395145472129994722_n.jpg',
+      'images/actualites/actu1/927438778_122136212601165909_5369129646828613316_n.jpg',
+      'images/actualites/actu1/925273174_122136212643165909_6551113608651449944_n.jpg',
+      'images/actualites/actu1/927598128_122136212727165909_5597238906354591166_n.jpg',
+      'images/actualites/actu1/921778806_122136212859165909_4392205334841574654_n.jpg',
+      'images/actualites/actu1/922446036_122136212769165909_8843187894151715987_n.jpg'
+    ],
     resume: 'Le CDI organise, les 24 et 25 novembre 2026, un atelier de validation technique de l’avant-projet de texte relatif à la création, à l’organisation et au fonctionnement des EPEF.',
     corps: `
 <p><strong>Les représentants des Institutions, des départements ministériels et des structures techniques sont réunis au CDI, dans la suite du processus de relecture en cours de la Loi n°2014-049 du 19 septembre 2014 portant principes fondamentaux de la création, de l’organisation et du contrôle des services publics.</strong></p>
-<p>Le Commissariat au Développement Institutionnel (CDI) organise, du 24 au 25 novembre 2026, un atelier de validation technique de l’avant-projet de texte relatif à la création, à l’organisation et au fonctionnement des Établissements publics à caractère économique et financier (EPEF). Cet atelier réunit les cadres des structures techniques, économiques et financières autour de l’examen et de la validation technique de cet avant-projet.</p>
-<p>L’atelier vise à soumettre l’avant-projet à l’appréciation des techniciens des structures concernées, en vue de doter ces établissements d’un cadre juridique cohérent et adapté. De manière spécifique, il s’agit de corriger les insuffisances relevées dans le dispositif juridique actuel.</p>
-<p>La cérémonie d’ouverture a été présidée, ce mardi 24 novembre 2026, dans la salle de conférence du CDI, par Monsieur Alassane BA, Conseiller technique du Ministre de la Refondation de l’État, chargé des Relations avec les Institutions. Il était accompagné de Monsieur Mamadou DEMBELE, Commissaire au Développement Institutionnel.</p>
-<p>Durant ces deux jours, les participants sont appelés à examiner le contenu de l’avant-projet et à formuler des observations et des propositions d’amélioration, afin de parvenir à un document techniquement enrichi et consensuel.</p>
+<p>Le Commissariat au Développement Institutionnel (CDI) organise, du 24 au 25 novembre 2026, un <strong>atelier de validation technique de l’avant-projet de texte relatif à la création, à l’organisation et au fonctionnement des Établissements publics à caractère économique et financier (EPEF)</strong>. Cet atelier réunit les cadres des structures techniques, économiques et financières autour de l’examen et de la validation technique dudit avant-projet de texte.</p>
+<p>Cet atelier vise à soumettre ledit avant-projet à l’appréciation des techniciens des structures concernées, en vue de doter ces établissements d’un cadre juridique cohérent et adapté.</p>
+<p>De manière spécifique, il s’agit de corriger les insuffisances relevées dans le dispositif juridique actuel.</p>
+<p>La cérémonie d’ouverture de ces deux journées d’échanges et de validation technique a été présidée, ce mardi 24 novembre 2026, dans la salle de conférence du CDI, par <strong>Monsieur Alassane BA, Conseiller technique du Ministre de la Refondation de l’État, chargé des Relations avec les Institutions</strong>. Il était accompagné de <strong>Monsieur Mamadou DEMBELE, Commissaire au Développement Institutionnel</strong>.</p>
+<p>Durant ces deux jours, les participants sont appelés à examiner le contenu de l’avant-projet, à formuler des observations et des propositions d’amélioration, afin de parvenir à un document techniquement enrichi et consensuel.</p>
+<p>Retour en images sur les temps forts de la cérémonie d’ouverture de cet atelier consacré à l’examen et à la validation technique de l’avant-projet de texte relatif à la création, à l’organisation et au fonctionnement des Établissements publics à caractère économique et financier (EPEF).</p>
 <p class="signature">Cellule de Communication du CDI</p>`
   },
   {
@@ -76,17 +93,29 @@ export const ACTUALITES = [
   {
     slug: 'seminaire-formation-grh-fonction-publique',
     date: '2026-11-13',
+    alaune: true,
     titre: 'Séminaire de formation des cadres en gestion des ressources humaines dans la fonction publique malienne',
-    image: 'images/actualites/seminaire-grh.svg',
-    resume: '« L’humain constitue le cœur battant de l’administration publique » : clôture, à la Cité administrative, de trois jours de formation des cadres du Ministère de la Refondation de l’État.',
+    image: 'images/actualites/actu2/906454929_122131998705282914_937856445137208531_n.jpg',
+    legende: 'Photo de famille à la clôture du séminaire, le 13 novembre 2026, à la Cité administrative.',
+    photos: [
+      'images/actualites/actu2/906454929_122131998705282914_937856445137208531_n.jpg',
+      'images/actualites/actu2/905572864_122131998327282914_1803629720551075766_n.jpg',
+      'images/actualites/actu2/906214621_122131998177282914_250212553932298758_n.jpg',
+      'images/actualites/actu2/905985216_122131998669282914_4632158773463520100_n.jpg',
+      'images/actualites/actu2/928178623_122136212685165909_3395145472129994722_n.jpg'
+    ],
+    resume: '« L’humain constitue le cœur battant de l’Administration publique » : le Secrétaire général du Ministère de la Refondation de l’État, Ibrahim SIMPARA, a clôturé trois jours de formation des cadres à la Cité administrative.',
     corps: `
-<blockquote>« L’humain constitue le cœur battant de l’Administration publique. »<br>— Ibrahim SIMPARA, Secrétaire général du Ministère de la Refondation de l’État</blockquote>
-<p>C’est en ces mots que le Secrétaire général du Ministère de la Refondation de l’État a placé les participants, leurs valeurs et leur engagement au centre du fonctionnement des services publics, lors de la clôture de l’atelier de formation en « Gestion des ressources humaines dans la fonction publique malienne », ce vendredi 13 novembre 2026 à la Cité administrative, après trois jours de travaux.</p>
-<p>À l’ouverture, le mercredi 11 novembre, il avait appelé, au nom du ministre Yaya GOLOGO, à une participation active afin d’assurer plus d’efficacité et d’efficience et de mieux connaître les outils, droits et devoirs en matière de gestion des ressources humaines.</p>
-<p>L’objectif était de renforcer les capacités techniques, juridiques, administratives et opérationnelles des cadres et agents du Ministère de la Refondation de l’État et, plus largement, du secteur de l’Administration générale, dont ceux de la Cellule de planification et de statistique du secteur (CPS-SAG). Et ce, afin d’assurer une gestion régulière, transparente, efficace et prévisionnelle du personnel, conformément aux dispositions en vigueur, notamment celles du Statut général des fonctionnaires de 2026.</p>
+<p><strong>Le Secrétaire général du Ministère de la Refondation de l’État, Ibrahim SIMPARA : « L’humain constitue le cœur battant de l’Administration publique. »</strong></p>
+<blockquote>« L’humain constitue le cœur battant de l’Administration publique. »</blockquote>
+<p>C’est en ces mots que le Secrétaire général du Ministère de la Refondation de l’État, Ibrahim SIMPARA, a placé, au centre du fonctionnement des services publics, les participants à l’atelier de formation en « Gestion des ressources humaines dans la fonction publique malienne », leurs valeurs et leur engagement. C’était lors de la clôture de la session, ce vendredi 13 novembre 2026 à la Cité administrative, après trois jours de travaux.</p>
+<p>Le mercredi 11 novembre, à l’ouverture, il avait, au nom du ministre Yaya GOLOGO, appelé à « une participation massive et à des échanges fructueux, riches et passionnés afin d’assurer plus d’efficacité et d’efficience et de connaître davantage l’utilisation des outils et les droits et devoirs en matière de gestion des ressources humaines ».</p>
+<p>À la clôture des travaux ce vendredi, il a rappelé qu’il s’agissait au départ de partager les expériences vécues et de consolider les connaissances. Avant de se dire satisfait des résultats et de remercier les participants pour leur mobilisation et le formateur, l’expert judiciaire Morimoussa KONATÉ, pour la densité des communications. Il a ensuite déclaré que, suite à la session qu’il sied de pérenniser, c’est un nouveau départ pour la meilleure gestion possible des ressources humaines, les connaissances renforcées pouvant être immédiatement appliquées.</p>
+<p>L’objectif était effectivement de renforcer les capacités techniques, juridiques, administratives et opérationnelles des cadres et agents du Ministère de la Refondation de l’État et, plus largement, du secteur de l’Administration générale, dont ceux de la Cellule de planification et de statistique du secteur Administration générale (CPS-SAG). Et ce, afin d’assurer la gestion régulière, transparente, efficace et prévisionnelle du personnel conformément aux dispositions législatives et réglementaires en vigueur, notamment celles portant Statut général des fonctionnaires de 2026.</p>
 <p>L’atelier visait également à améliorer la qualité des actes administratifs, à sécuriser les décisions relatives à la carrière des fonctionnaires et à renforcer la performance des services publics.</p>
-<p>Le Directeur des ressources humaines de l’Administration générale, Wourouma BOCOUM, s’est dit satisfait : « L’atelier a permis, entre autres, d’échanger sur les difficultés rencontrées. Nous en sortons renforcés en matière de gestion des ressources humaines. » Le formateur, l’expert judiciaire Morimoussa KONATÉ, a quant à lui souligné l’importance de la rigueur juridique et administrative et de la qualité du service public.</p>`
-    },
+<p>Le Directeur des ressources humaines de l’Administration générale, Wourouma BOCOUM, s’est, lui aussi, dit satisfait : « L’atelier a permis, entre autres, d’échanger sur les difficultés rencontrées. Nous en sortons renforcés en matière de gestion des ressources humaines. »</p>
+<p>Même son de cloche chez le formateur, Morimoussa KONATÉ, qui a souligné l’importance de la rigueur juridique et administrative, de la qualité du service public et de l’efficacité de la gestion des ressources humaines.</p>`
+  },
   /* ---------- Actualités FICTIVES de démonstration (exemple: true) ---------- */
   {
     slug: 'exemple-commission-coordination-pdi',

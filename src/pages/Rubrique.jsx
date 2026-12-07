@@ -81,17 +81,28 @@ function Contact() {
     window.location.href = `mailto:${SITE.email}?subject=${sujet}&body=${corps}`;
     setEnvoye(true);
   };
+  /* Carte : zone affichée autour du point, et liens externes */
+  const { lat, lon, zoom } = SITE.carte;
+  const d = 0.006;
+  const carteIntegree = `https://www.openstreetmap.org/export/embed.html?bbox=${lon - d * 1.6}%2C${lat - d}%2C${lon + d * 1.6}%2C${lat + d}&layer=mapnik&marker=${lat}%2C${lon}`;
+  const carteLien = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=${zoom}/${lat}/${lon}`;
+  const itineraire = `https://www.openstreetmap.org/directions?route=%3B${lat}%2C${lon}`;
   const canaux = [
     { cle: 'tel', titre: 'Téléphone', valeur: SITE.telephones[0], detail: SITE.telephones.slice(1).join(' · '), lien: `tel:${SITE.telephones[0].replace(/[^\d+]/g, '')}`, couleur: 'var(--vert)' },
     { cle: 'mail', titre: 'E-mail', valeur: SITE.email, detail: 'Réponse sous quelques jours ouvrés', lien: `mailto:${SITE.email}`, couleur: 'var(--jaune)' },
-    { cle: 'lieu', titre: 'Adresse', valeur: 'Dar-Salam, Bamako', detail: SITE.adresse.replace(', Bamako', ''), lien: `https://www.openstreetmap.org/search?query=${encodeURIComponent('Dar Salam, Bamako, Mali')}`, couleur: 'var(--rouge)' }
+    { cle: 'lieu', titre: 'Adresse', valeur: 'Dar-Salam, Bamako', detail: SITE.adresse.replace(', Bamako', ''), lien: '#carte-cdi', couleur: 'var(--rouge)' }
   ];
   return (
     <div className="contact">
       <Cascade as="ul" className="canaux" pas={0.1} auChargement delai={0.35}>
         {canaux.map((c) => (
           <Element as="li" key={c.cle} effet="bascule">
-            <a href={c.lien} style={{ '--c': c.couleur }} {...(c.cle === 'lieu' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+            <a href={c.lien} style={{ '--c': c.couleur }}
+              onClick={c.cle === 'lieu' ? (ev) => {
+                /* le site utilise l'adresse (#/…) pour changer de page : on défile vers la carte sans y toucher */
+                ev.preventDefault();
+                document.getElementById('carte-cdi')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              } : undefined}>
               <span className="pastille">{Ico[c.cle]}</span>
               <small>{c.titre}</small>
               <b>{c.valeur}</b>
@@ -102,6 +113,7 @@ function Contact() {
       </Cascade>
 
       <div className="contact-grille">
+        <div className="colonne-contact">
         <Apparait as="aside" className="infos-contact" effet="gauche" auChargement delai={0.6}>
           <Arbre animee={false} decoratif className="deco" id="deco-contact" />
           <h2>Accueil du public</h2>
@@ -114,12 +126,25 @@ function Contact() {
           <a className="lien-fb" href={SITE.facebook} target="_blank" rel="noopener noreferrer">Suivre l’actualité du CDI sur Facebook →</a>
         </Apparait>
 
+        {/* Carte interactive (OpenStreetMap, sans clé ni compte) */}
+        <Apparait id="carte-cdi" className="carte-contact" effet="monte" auChargement delai={0.8}>
+          <div className="tete-carte">
+            <span className="pastille-carte">{Ico.lieu}</span>
+            <div><b>Nous trouver</b><small>{SITE.adresse}</small></div>
+          </div>
+          <iframe title={`Carte : ${SITE.nom}, ${SITE.adresse}`} src={carteIntegree} loading="lazy" referrerPolicy="no-referrer" />
+          <div className="pied-carte">
+            <a href={carteLien} target="_blank" rel="noopener noreferrer">Agrandir la carte ↗</a>
+            <a href={itineraire} target="_blank" rel="noopener noreferrer">Itinéraire ↗</a>
+          </div>
+        </Apparait>
+        </div>
+
         <Apparait as="form" className="formulaire" effet="monte" auChargement delai={0.7} onSubmit={envoyer}>
           <div className="plein tete-form">
             <h2>Écrire au Commissariat</h2>
             <p>Tous les champs sont obligatoires.</p>
           </div>
-          {envoye && <p className="message-ok" role="status">Votre logiciel de messagerie s’est ouvert avec votre message. Il ne reste qu’à l’envoyer.</p>}
           <fieldset className="plein motifs">
             <legend>Motif de votre demande</legend>
             {MOTIFS.map((m) => (
@@ -131,8 +156,11 @@ function Contact() {
           <div><label htmlFor="c-nom">Nom et prénom</label><input id="c-nom" name="nom" required autoComplete="name" placeholder="Ex. Aminata Traoré" /></div>
           <div><label htmlFor="c-mail">Adresse e-mail</label><input id="c-mail" name="courriel" type="email" required autoComplete="email" placeholder="nom@exemple.ml" /></div>
           <div className="plein"><label htmlFor="c-objet">Objet</label><input id="c-objet" name="objet" required placeholder="En une phrase" /></div>
-          <div className="plein"><label htmlFor="c-msg">Message</label><textarea id="c-msg" name="message" rows="6" required placeholder="Décrivez votre demande, la structure concernée et vos coordonnées téléphoniques si besoin." /></div>
-          <div className="plein envoi"><button className="bouton bleu" type="submit">Envoyer le message {Ico.envoi}</button></div>
+          <div className="plein champ-message"><label htmlFor="c-msg">Message</label><textarea id="c-msg" name="message" rows="6" required placeholder="Décrivez votre demande, la structure concernée et vos coordonnées téléphoniques si besoin." /></div>
+          <div className="plein envoi">
+            {envoye && <p className="message-ok" role="status">Votre logiciel de messagerie s’est ouvert avec votre message. Il ne reste qu’à l’envoyer.</p>}
+            <button className="bouton bleu" type="submit">Envoyer le message {Ico.envoi}</button>
+          </div>
         </Apparait>
       </div>
     </div>

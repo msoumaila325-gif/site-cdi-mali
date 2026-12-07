@@ -22,7 +22,11 @@ export const SITE = {
     photo: 'images/commissaire.jpg',
     nomination: 'Décret n°2024-0094/PT-RM du 21 février 2024'
   },
-  facebook: 'https://www.facebook.com/profile.php?id=61584977284968'
+  facebook: 'https://www.facebook.com/profile.php?id=61584977284968',
+  /* Position du CDI sur la carte de la page Contact.
+     PROVISOIRE (centre de Bamako) : remplacer par les coordonnées exactes
+     (latitude, longitude), par ex. relevées sur openstreetmap.org. */
+  carte: { lat: 12.6440, lon: -7.9990, zoom: 16 }
 };
 
 /* Menu principal : groupes et rubriques.
