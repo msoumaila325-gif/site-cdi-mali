@@ -80,35 +80,7 @@ export const PAGES = {
 <p class="note">${AC('À vérifier par le CDI : cette organisation est celle de 2006. Indiquer ici les éventuelles modifications intervenues depuis, et joindre l’organigramme officiel.')}</p>`
   },
 
-  'demarches-administratives': {
-    titre: 'Démarches administratives',
-    intro: 'Comment solliciter le Commissariat : appui, avis, documentation.',
-    corps: PROV(`
-<p>Le Commissariat au Développement Institutionnel accompagne les départements ministériels, les établissements publics et les collectivités dans l’organisation de leurs services. Voici les principales démarches.</p>
-<div class="demarches">
-  <section class="demarche">
-    <h2>1. Demander l’appui du CDI pour un texte d’organisation</h2>
-    <p><strong>Pour qui :</strong> départements ministériels, établissements publics, services rattachés.</p>
-    <p><strong>Comment :</strong> adresser une lettre au Commissaire précisant la structure concernée et l’objet de la demande (création, réorganisation, relecture), accompagnée du projet de texte s’il existe.</p>
-    <p><strong>Délai indicatif :</strong> un premier rendez-vous de travail est proposé sous 15 jours.</p>
-  </section>
-  <section class="demarche">
-    <h2>2. Transmettre un projet de cadre organique pour avis</h2>
-    <p><strong>Pièces à joindre :</strong> le projet de cadre organique, le texte d’organisation de la structure, l’état des effectifs actuels et une note de présentation.</p>
-    <p><strong>Suite donnée :</strong> le CDI examine le projet avec la structure et transmet un avis technique écrit.</p>
-  </section>
-  <section class="demarche">
-    <h2>3. Consulter le Centre de Documentation</h2>
-    <p>Le Centre de Documentation et d’Informatique met à la disposition des chercheurs, étudiants et agents publics les textes, études et rapports relatifs à la réforme de l’État.</p>
-    <p><strong>Horaires :</strong> du lundi au jeudi de 8 h à 16 h, le vendredi de 8 h à 12 h 30.</p>
-  </section>
-  <section class="demarche">
-    <h2>4. Demander un rendez-vous</h2>
-    <p>Les demandes d’audience sont adressées au Secrétariat du Commissaire par courrier, par téléphone ou par courriel, en précisant l’objet de la rencontre.</p>
-  </section>
-</div>`) + `
-<p>Pour toute demande, vous pouvez dès maintenant <a href="#/contactez-nous">écrire au Commissariat</a>.</p>`
-  },
+  /* « Démarches administratives » : lien direct vers https://demarchesadministratives.gouv.ml/ (voir site.js) */
 
   'mentions-legales': {
     titre: 'Mentions légales',
@@ -189,6 +161,7 @@ ${PROV(`
     couleur: 'var(--rouge)',
     image: 'images/actualites/merite-integrite.svg',
     resume: 'La stratégie de l’État pour une gouvernance publique plus intègre, transparente et redevable.',
+    document: 'Stratégie nationale de Lutte contre la Corruption (SNLCC)',
     corps: `
 <p>La Stratégie nationale de Lutte contre la Corruption (SNLCC) est animée par un Secrétariat permanent, placé dans le champ du Ministère de la Refondation de l’État, chargé des Relations avec les Institutions.</p>
 <p>Elle mobilise les départements ministériels, les structures de contrôle, la société civile, le secteur privé et les partenaires techniques et financiers, notamment autour de son système de suivi-évaluation et de la valorisation des structures publiques performantes en matière d’intégrité.</p>
@@ -204,23 +177,19 @@ ${PROV(`
   },
   csre: {
     sigle: 'CSRE',
-    nom: AC('Intitulé complet à confirmer'),
-    nomTexte: 'Intitulé à confirmer',
+    nom: 'Cadre stratégique de la Refondation de l’État 2022-2031',
     couleur: 'var(--bleu)',
     image: 'images/actualites/etats-generaux.svg',
-    resume: 'Présentation provisoire : composition, missions et travaux du dispositif.',
-    corps: PROV(`
-<p>Le CSRE est un dispositif de concertation et de suivi des réformes de l’État, dont le Commissariat au Développement Institutionnel assure l’appui technique.</p>
-<h2>Composition</h2>
-<p>Il réunit les représentants des départements ministériels, des institutions de contrôle, des partenaires sociaux, de la société civile et des partenaires techniques et financiers.</p>
-<h2>Missions</h2>
+    resume: 'Le cadre de référence des réformes engagées après les Assises nationales de la Refondation, pour la période 2022-2031.',
+    document: 'Cadre stratégique de la Refondation de l’État 2022-2031 (CSRE)',
+    corps: `
+<p>Adopté à la suite des Assises nationales de la Refondation, clôturées le 30 décembre 2021, le Cadre stratégique de la Refondation de l’État (CSRE 2022-2031) est porté par le Ministère de la Refondation de l’État.</p>
+<p>Il est accompagné de plusieurs plans d’actions :</p>
 <ul>
-  <li>Suivre l’état d’avancement des réformes institutionnelles ;</li>
-  <li>Proposer des mesures correctives en cas de retard ou de difficulté ;</li>
-  <li>Favoriser le partage d’informations entre les acteurs de la réforme.</li>
-</ul>
-<h2>Travaux</h2>
-<p>Le dispositif se réunit en session ordinaire deux fois par an et produit un rapport annuel de suivi des réformes.</p>`)
+  <li>le Plan d’actions de la Refondation de l’État (PARE 2022-2026) ;</li>
+  <li>le Plan d’actions prioritaires du Gouvernement de Transition (PAPGT 2022-2024) ;</li>
+  <li>le Plan d’actions prioritaires complémentaires du Gouvernement de Transition (PACGT 2022-2024).</li>
+</ul>`
   }
 };
 
@@ -255,17 +224,85 @@ export const TEXTES = [
   }
 ];
 
-/* ---------- Politique publique ---------- */
-/* Documents FICTIFS de démonstration (exemple: true) : à remplacer par les
-   vrais documents. Mettre le PDF dans public/documents/ et écrire
-   lien: 'documents/nom-du-fichier.pdf'. */
+/* ---------- Documents de politique publique ----------
+   Les PDF sont rangés dans public/programmes/. Pour ajouter un document :
+   copier le fichier dans ce dossier et ajouter un bloc ci-dessous.
+   - id      : adresse de la page (#/id) si le document a sa propre page
+   - fichier : nom exact du fichier dans public/programmes/
+   - taille / pages : affichés sur le bouton de téléchargement */
+const PDF = (nom) => `programmes/${encodeURIComponent(nom)}`;
+
 export const DOCUMENTS = [
-  { titre: 'Politique nationale de modernisation de l’État – document de politique', date: '2026-06-30', type: 'Politique', lien: '', exemple: true },
-  { titre: 'Programme de Développement Institutionnel, deuxième génération (PDI-2) – document de programme', date: '2025-12-15', type: 'Programme', lien: '', exemple: true },
-  { titre: 'Plan d’actions triennal de mise en œuvre des réformes institutionnelles', date: '2025-09-10', type: 'Plan d’actions', lien: '', exemple: true },
-  { titre: 'Rapport annuel de suivi-évaluation des réformes de l’État', date: '2025-03-31', type: 'Rapport', lien: '', exemple: true },
-  { titre: 'Guide méthodologique d’élaboration des cadres organiques', date: '2024-11-20', type: 'Guide', lien: '', exemple: true }
+  {
+    id: 'vision-mali-2063',
+    titre: 'Mali Kura ɲɛtaasira ka bɛn san 2063 ma',
+    sousTitre: 'Vision Mali 2063',
+    type: 'Vision de développement',
+    auteur: 'Gouvernement du Mali – Ministère de l’Économie et des Finances',
+    date: '2025-04-15',
+    pages: 167, taille: '8,7 Mo',
+    lien: PDF('VISION-MALI-2063.pdf'),
+    resume: 'La vision de développement à long terme du Mali : elle trace le chemin vers l’émergence économique à l’horizon 2063, en s’appuyant sur les potentialités du pays.',
+    corps: `
+<p>Née de la volonté des plus hautes autorités de la Transition, la Vision « Mali Kura ɲɛtaasira ka bɛn san 2063 ma » trace le chemin du développement du Mali à l’horizon 2063. Elle vise à bâtir une indépendance économique et financière et une économie émergente, au regard des potentialités et des opportunités du pays.</p>
+<p>Son processus d’élaboration a été lancé le 21 décembre 2023 au CICB, en même temps que celui de la Stratégie nationale de développement à moyen terme. La Vision est mise en œuvre par quatre stratégies décennales (2024-2033, 2034-2043, 2044-2053 et 2054-2063).</p>`
+  },
+  {
+    id: 'snedd',
+    titre: 'Stratégie nationale pour l’émergence et le développement durable du Mali',
+    sousTitre: 'SNEDD 2024-2033',
+    type: 'Stratégie nationale',
+    auteur: 'Ministère de l’Économie et des Finances',
+    date: '2024-12-01',
+    pages: 95, taille: '1,3 Mo',
+    lien: PDF('STRATEGIE-NATIONALE-DE-DEV-A-MOYEN-TERME-DU-MALI.pdf'),
+    resume: 'Première stratégie décennale de mise en œuvre de la Vision Mali 2063, couvrant la période 2024-2033.',
+    corps: `
+<p>Depuis la rectification de la Transition en mai 2021 et la tenue des Assises nationales de la Refondation (ANR) en décembre 2021, le Mali a engagé de grands chantiers de réformes dans les domaines de la sécurité, de la gouvernance de l’État, de la justice et du développement socio-économique.</p>
+<p>Se fondant sur la recommandation des ANR relative à l’atteinte d’une croissance moyenne de 10 % par an, le Gouvernement a élaboré la Vision Mali 2063. La Stratégie nationale pour l’émergence et le développement durable (SNEDD) en couvre la première phase, de 2024 à 2033, afin de valoriser les potentialités et les atouts du territoire et de conduire le développement de manière cohérente, permanente et efficace.</p>`
+  },
+  {
+    id: 'pn-gar',
+    titre: 'PN-GAR : Politique nationale de Gestion axée sur les Résultats',
+    sousTitre: 'Politique nationale de la GAR – version définitive',
+    type: 'Politique nationale',
+    auteur: 'Commissariat au Développement Institutionnel',
+    date: '2016-09-29',
+    pages: 25, taille: '1 Mo',
+    lien: PDF('Politique-Nationale-de-la-Gestion-Axée-sur-les-Résultats-GAR-def.pdf.pdf'),
+    resume: 'La politique qui fixe le cadre de la gestion axée sur les résultats dans l’administration publique malienne.',
+    corps: `
+<p>Élaborée par le Commissariat au Développement Institutionnel, la Politique nationale de la Gestion axée sur les Résultats (GAR) fixe le cadre dans lequel l’administration publique planifie, met en œuvre et évalue son action en fonction des résultats attendus.</p>
+<p>Le document présente successivement le contexte, la justification, les orientations, les objectifs, les stratégies d’implantation et leurs principes directeurs, les moyens de mise en œuvre et le dispositif de suivi-évaluation.</p>`
+  },
+  {
+    titre: 'Cadre stratégique de la Refondation de l’État 2022-2031 (CSRE)',
+    type: 'Cadre stratégique',
+    auteur: 'Ministère de la Refondation de l’État',
+    date: '2022-08-24',
+    pages: 120, taille: '11,5 Mo',
+    lien: PDF('Cadre Stratégique de la Refondation de l\'État 2022-2031_Version Numérique.pdf')
+  },
+  {
+    titre: 'Stratégie nationale de Lutte contre la Corruption (SNLCC)',
+    type: 'Stratégie nationale',
+    auteur: 'Ministère de la Refondation de l’État',
+    date: '2023-08-22',
+    pages: 45, taille: '1 Mo',
+    lien: PDF('DOCUMENT DE LA SNLCC_Version finale 22-08-2023.pdf')
+  },
+  {
+    titre: 'Livret d’accueil et d’intégration de l’agent public',
+    type: 'Guide',
+    auteur: 'Commissariat au Développement Institutionnel',
+    date: '2013-04-01',
+    pages: 50, taille: '0,6 Mo',
+    lien: PDF('LIVRET D\'ACCUEIL ET D\'INTeGRATION DE L\'AGENT PUBLIC.pdf')
+  }
 ];
+
+/** Document de politique publique à partir de son id de page */
+export const documentParId = (id) => DOCUMENTS.find((d) => d.id === id);
 
 /* ---------- Agenda ----------
    exemple: true => événement FICTIF de démonstration. */

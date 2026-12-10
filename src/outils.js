@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { ACTUALITES } from './contenu/actualites.js';
-import { PAGES, PROGRAMMES, TEXTES } from './contenu/pages.js';
+import { DOCUMENTS, PAGES, PROGRAMMES, TEXTES } from './contenu/pages.js';
 
 /* ---------- Routage par l'adresse (#/...) ----------
    Le site utilise des adresses du type  monsite.ml/#/mission
@@ -79,7 +79,12 @@ export function rechercher(mots) {
   });
   Object.entries(PROGRAMMES).forEach(([id, p]) => {
     if (correspond(`${p.sigle} ${texteBrut(p.nom)} ${texteBrut(p.corps)}`)) {
-      res.push({ type: 'Programme', titre: `${p.sigle} – ${p.nomTexte || p.nom}`, texte: p.resume, lien: `#/${id}` });
+      res.push({ type: 'Programme', titre: `${p.sigle} – ${p.nomTexte || texteBrut(p.nom)}`, texte: p.resume, lien: `#/${id}` });
+    }
+  });
+  DOCUMENTS.forEach((d) => {
+    if (correspond(`${d.titre} ${d.sousTitre || ''} ${d.type} ${d.resume || ''} ${texteBrut(d.corps || '')}`)) {
+      res.push({ type: d.type, titre: d.titre, texte: d.resume || `${d.auteur} · PDF ${d.taille}`, lien: d.id ? `#/${d.id}` : '#/politique-publique', date: d.date });
     }
   });
   TEXTES.forEach((x) => {

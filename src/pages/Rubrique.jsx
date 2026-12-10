@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ACTUALITES } from '../contenu/actualites.js';
-import { ANCIENS_COMMISSAIRES, DOCUMENTS, EVENEMENTS, PAGES, PROGRAMMES, TEXTES } from '../contenu/pages.js';
+import { ANCIENS_COMMISSAIRES, DOCUMENTS, documentParId, EVENEMENTS, PAGES, PROGRAMMES, TEXTES } from '../contenu/pages.js';
 import { SITE, trouverRubrique } from '../contenu/site.js';
 import { Html, PageInterieure } from '../composants/Cadre.jsx';
 import { motion } from 'motion/react';
@@ -58,6 +58,50 @@ function CarteArticle({ a, i = 0 }) {
 }
 
 function Vide({ children }) { return <p className="vide">{children}</p>; }
+
+const IcoTelecharger = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" /></svg>;
+const IcoLire = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>;
+
+/* Carte « document de référence » : icône PDF, infos et boutons */
+function CarteDocument({ d, titre = d.titre }) {
+  return (
+    <div className="carte-document">
+      <IconeDoc />
+      <div className="infos-doc">
+        <small>{d.type}{d.pages ? ` · ${d.pages} pages` : ''} · PDF {d.taille}</small>
+        <b>{titre}</b>
+        <span>{d.auteur} · {dateLongue(d.date)}</span>
+      </div>
+      <div className="actions-doc">
+        <a className="bouton bleu" href={d.lien} target="_blank" rel="noopener noreferrer"><IcoLire />Lire en ligne</a>
+        <a className="bouton contour-bleu" href={d.lien} download><IcoTelecharger />Télécharger</a>
+      </div>
+    </div>
+  );
+}
+
+/* Page d'un document de politique publique : présentation + lecture intégrée */
+function PageDocument({ d, commun }) {
+  const [ouvert, setOuvert] = useState(false);
+  return (
+    <PageInterieure {...commun} titre={d.titre} sousTitre={d.sousTitre}>
+      <article className="article page-document">
+        <CarteDocument d={d} titre={d.sousTitre || d.titre} />
+        <p className="chapo">{d.resume}</p>
+        <Html html={d.corps} />
+        <div className="lecteur-doc">
+          {ouvert ? (
+            <iframe title={`Document : ${d.titre}`} src={`${d.lien}#view=FitH`} />
+          ) : (
+            <button type="button" className="ouvrir-lecteur" onClick={() => setOuvert(true)}>
+              <IcoLire /> Afficher le document ici <small>({d.pages} pages · {d.taille})</small>
+            </button>
+          )}
+        </div>
+      </article>
+    </PageInterieure>
+  );
+}
 
 /* ---------- Contact ---------- */
 const MOTIFS = ['Demande d’appui', 'Avis technique', 'Documentation', 'Rendez-vous', 'Autre'];
@@ -180,6 +224,14 @@ export default function Rubrique({ id }) {
   const { rubrique: r, groupe } = trouve;
   const commun = { groupe, rubriqueId: r.id };
 
+  /* rubrique qui renvoie vers un autre site (ex. anciennes adresses en favori) */
+  if (r.type === 'externe') {
+    window.location.replace(r.lien);
+    return <PageInterieure titre={r.titre}><p className="vide">Redirection vers <a href={r.lien}>{r.lien}</a>…</p></PageInterieure>;
+  }
+
+  if (r.type === 'document') { return <PageDocument d={documentParId(r.id)} commun={commun} />; }
+
   switch (r.type) {
     case 'page': {
       const p = PAGES[r.id];
@@ -209,6 +261,10 @@ export default function Rubrique({ id }) {
             <p className="sigle-grand">{p.sigle}</p>
             {p.image && <figure className="image"><Visuel image={p.image} alt="" /></figure>}
             <Html html={p.corps} />
+            {p.document && (() => {
+              const d = DOCUMENTS.find((x) => x.titre === p.document);
+              return d ? <><h2>Document de référence</h2><CarteDocument d={d} /></> : null;
+            })()}
           </article>
           {liees.length > 0 && <><h2 className="titre-liees">Actualités liées</h2>{liees.map((a, i) => <CarteArticle key={a.slug} a={a} i={i} />)}</>}
         </PageInterieure>
@@ -257,14 +313,17 @@ export default function Rubrique({ id }) {
 
     case 'documents':
       return (
-        <PageInterieure {...commun} titre="Politique Publique" sousTitre="Documents de politique et de stratégie liés à la modernisation de l’État.">
+        <PageInterieure {...commun} titre="Politique Publique" sousTitre="Visions, stratégies et politiques nationales qui orientent la modernisation de l’État.">
           {DOCUMENTS.length
             ? <ul className="documents">{DOCUMENTS.map((x, i) => (
               <Apparait as="li" key={x.titre} delai={pas(i)} effet="gauche">
                 <IconeDoc />
-                <div><span className="titre-doc">{x.titre}</span><small>{x.type ? `${x.type} · ` : ''}{dateLongue(x.date)}</small></div>
+                <div>
+                  {x.id ? <a className="titre-doc" href={`#/${x.id}`}>{x.titre}</a> : <span className="titre-doc">{x.titre}</span>}
+                  <small>{x.type ? `${x.type} · ` : ''}{x.auteur ? `${x.auteur} · ` : ''}{dateLongue(x.date)}{x.pages ? ` · ${x.pages} pages` : ''}</small>
+                </div>
                 {x.lien
-                  ? <a className="telecharger" href={x.lien} target="_blank" rel="noopener noreferrer">Télécharger</a>
+                  ? <a className="telecharger" href={x.lien} target="_blank" rel="noopener noreferrer">Consulter <small>PDF {x.taille}</small></a>
                   : <span className="telecharger desactive" title="Le PDF de ce document reste à ajouter">PDF à venir</span>}
               </Apparait>))}</ul>
             : <Vide><span className="a-completer">Documents à fournir par le CDI</span> (politique nationale de modernisation de l’État, documents du PDI, rapports…).</Vide>}

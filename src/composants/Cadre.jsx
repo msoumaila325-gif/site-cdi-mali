@@ -122,6 +122,11 @@ export function Entete({ groupeActif }) {
                         {g.enfants.map((e) => <li key={e.id}><a href={`#/${e.id}`}>{e.titre}</a></li>)}
                       </ul>
                     </>
+                  ) : g.lien ? (
+                    <a href={g.lien} target="_blank" rel="noopener noreferrer">
+                      {g.titre}<span className="sr"> (site officiel, nouvel onglet)</span>
+                      <svg className="externe" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
+                    </a>
                   ) : <a href={`#/${g.id}`}>{g.titre}{groupeActif === g.id && <Soulignement />}</a>}
                 </li>
               ))}
@@ -171,7 +176,7 @@ export function PiedDePage() {
           <ul>
             <li><a href="https://sgg-mali.ml/fr/accueil.html" target="_blank" rel="noopener noreferrer">Secrétariat Général du Gouvernement</a></li>
             <li><a href="#/textes-et-reglements">Textes et Règlements</a></li>
-            <li><a href="#/demarches-administratives">Démarches administratives</a></li>
+            <li><a href="https://demarchesadministratives.gouv.ml/" target="_blank" rel="noopener noreferrer">Démarches administratives ↗</a></li>
             <li><a href="#/aide">Aide / Mode d’emploi</a></li>
             <li><a href="#/mentions-legales">Mentions légales</a></li>
           </ul>

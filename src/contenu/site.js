@@ -59,10 +59,14 @@ export const MENU = [
   {
     id: 'documentations', titre: 'Documentations', enfants: [
       { id: 'textes-et-reglements', titre: 'Textes et Règlements', type: 'textes' },
-      { id: 'politique-publique', titre: 'Politique Publique', type: 'documents' }
+      { id: 'politique-publique', titre: 'Politique Publique', type: 'documents' },
+      { id: 'vision-mali-2063', titre: 'Mali Kura ɲɛtaasira ka bɛn san 2063 ma', type: 'document' },
+      { id: 'snedd', titre: 'Stratégie nationale pour l’émergence et le développement durable du Mali', type: 'document' },
+      { id: 'pn-gar', titre: 'PN-GAR : Politique nationale de Gestion axée sur les Résultats', type: 'document' }
     ]
   },
-  { id: 'demarches-administratives', titre: 'Démarches administratives', type: 'page' }
+  /* lien direct vers le portail officiel des démarches (nouvel onglet) */
+  { id: 'demarches-administratives', titre: 'Démarches administratives', type: 'externe', lien: 'https://demarchesadministratives.gouv.ml/' }
 ];
 
 export const CONTACT = { id: 'contactez-nous', titre: 'Contactez-nous', type: 'contact' };

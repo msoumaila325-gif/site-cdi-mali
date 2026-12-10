@@ -87,6 +87,8 @@ button{font-family:inherit}
 .menu .sous a{display:block;padding:10px 12px;color:var(--texte);font-size:14.5px;border-radius:4px;text-decoration:none}
 .menu .sous a:hover{background:var(--papier);color:var(--bleu)}
 .menu svg.loupe{width:18px;height:18px;fill:currentColor}
+.menu svg.externe{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.6;transition:transform .2s,opacity .2s}
+.menu a:hover svg.externe{opacity:1;transform:translate(2px,-2px)}
 .bouton-menu{display:none;background:none;border:0;color:var(--encre);font-size:15px;font-weight:600;padding:12px 0;cursor:pointer}
 
 .nav .conteneur{align-items:center}
@@ -674,3 +676,30 @@ body.menu-ouvert{overflow:hidden}
 .mot-masque{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em;margin-bottom:-.1em}
 .mot-masque > span{display:inline-block;will-change:transform}
 .pied .bandes i{transform-origin:0 50%}
+
+/* ---------- Documents de politique publique ---------- */
+.carte-document{display:grid;grid-template-columns:44px 1fr auto;gap:18px;align-items:center;padding:20px 22px;margin:0 0 24px;background:var(--papier);border:1px solid var(--trait);border-left:4px solid var(--c,var(--bleu));border-radius:var(--rayon)}
+.carte-document .ico-doc{width:40px;height:auto}
+.carte-document .infos-doc small{display:block;color:var(--doux);font-size:12.5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.carte-document .infos-doc b{display:block;font-family:var(--titre);font-weight:600;font-size:19px;line-height:1.3;color:var(--encre);margin:3px 0}
+.carte-document .infos-doc span{display:block;color:var(--doux);font-size:14px}
+.actions-doc{display:flex;flex-direction:column;gap:8px}
+.actions-doc .bouton{justify-content:center;padding:9px 16px;font-size:14.5px;white-space:nowrap}
+.actions-doc svg,.ouvrir-lecteur svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bouton.contour-bleu{background:transparent;color:var(--bleu);box-shadow:inset 0 0 0 1.5px var(--bleu)}
+.bouton.contour-bleu:hover{background:var(--bleu);color:#fff}
+.page-document .chapo{font-size:18px;line-height:1.6;color:var(--encre);margin:0 0 18px}
+.lecteur-doc{margin-top:28px}
+.lecteur-doc iframe{display:block;width:100%;height:80vh;min-height:520px;border:1px solid var(--trait);border-radius:var(--rayon);background:#525659}
+.ouvrir-lecteur{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:28px 20px;border:2px dashed #c7d5db;border-radius:var(--rayon);background:#fbfdfd;color:var(--bleu);font-family:inherit;font-size:16px;font-weight:600;cursor:pointer;transition:background .2s,border-color .2s}
+.ouvrir-lecteur:hover{background:#eef6f9;border-color:var(--bleu)}
+.ouvrir-lecteur small{color:var(--doux);font-weight:500}
+.documents .telecharger small{display:block;font-size:11.5px;font-weight:500;opacity:.8}
+.documents a.titre-doc{color:var(--encre);text-decoration:none}
+.documents a.titre-doc:hover{color:var(--bleu);text-decoration:underline}
+@media (max-width:640px){
+  .carte-document{grid-template-columns:36px 1fr;padding:16px}
+  .actions-doc{grid-column:1 / -1;flex-direction:row}
+  .actions-doc .bouton{flex:1}
+  .lecteur-doc iframe{height:70vh;min-height:420px}
+}
