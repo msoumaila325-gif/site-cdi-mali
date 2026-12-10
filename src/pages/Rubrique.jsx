@@ -114,16 +114,49 @@ const Ico = {
   envoi: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20.5V14l9-2-9-2V3.5L22 12z" /></svg>
 };
 
+/* Envoi du formulaire : le message part directement vers l'adresse du CDI
+   grâce au service FormSubmit (https://formsubmit.co), sans serveur.
+   Au tout premier envoi, FormSubmit écrit à cdi@cdi.gouv.ml pour demander
+   une confirmation (lien « Activate Form ») : il faut cliquer dessus une
+   seule fois, ensuite les messages arrivent normalement. */
+const ENVOI_URL = `https://formsubmit.co/ajax/${SITE.email}`;
+
 function Contact() {
-  const [envoye, setEnvoye] = useState(false);
+  /* etat : 'pret' | 'envoi' | 'ok' | 'activation' | 'erreur' */
+  const [etat, setEtat] = useState('pret');
+  const [secours, setSecours] = useState('');
   const [motif, setMotif] = useState(MOTIFS[0]);
-  const envoyer = (ev) => {
+  const envoyer = async (ev) => {
     ev.preventDefault();
     const f = ev.target;
-    const sujet = encodeURIComponent(`[${motif}] ${f.objet.value}`);
-    const corps = encodeURIComponent(`${f.message.value}\n\n${f.nom.value}\n${f.courriel.value}`);
-    window.location.href = `mailto:${SITE.email}?subject=${sujet}&body=${corps}`;
-    setEnvoye(true);
+    if (f._honey.value) { return; } /* piège à robots */
+    const sujet = `[${motif}] ${f.objet.value}`;
+    /* lien de secours (logiciel de messagerie) si le service ne répond pas */
+    setSecours(`mailto:${SITE.email}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(`${f.message.value}\n\n${f.nom.value}\n${f.courriel.value}`)}`);
+    setEtat('envoi');
+    try {
+      const rep = await fetch(ENVOI_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          _subject: `Site CDI – ${sujet}`,
+          _template: 'table',
+          _captcha: 'false',
+          _replyto: f.courriel.value,
+          Motif: motif,
+          Nom: f.nom.value,
+          Email: f.courriel.value,
+          Objet: f.objet.value,
+          Message: f.message.value
+        })
+      });
+      const res = await rep.json().catch(() => ({}));
+      if (rep.ok && String(res.success) === 'true') { setEtat('ok'); f.reset(); setMotif(MOTIFS[0]); }
+      else if (/activat/i.test(res.message || '')) { setEtat('activation'); }
+      else { setEtat('erreur'); }
+    } catch {
+      setEtat('erreur');
+    }
   };
   /* Carte : zone affichée autour du point, et liens externes */
   const { lat, lon, zoom } = SITE.carte;
@@ -202,8 +235,15 @@ function Contact() {
           <div className="plein"><label htmlFor="c-objet">Objet</label><input id="c-objet" name="objet" required placeholder="En une phrase" /></div>
           <div className="plein champ-message"><label htmlFor="c-msg">Message</label><textarea id="c-msg" name="message" rows="6" required placeholder="Décrivez votre demande, la structure concernée et vos coordonnées téléphoniques si besoin." /></div>
           <div className="plein envoi">
-            {envoye && <p className="message-ok" role="status">Votre logiciel de messagerie s’est ouvert avec votre message. Il ne reste qu’à l’envoyer.</p>}
-            <button className="bouton bleu" type="submit">Envoyer le message {Ico.envoi}</button>
+            <input type="text" name="_honey" tabIndex={-1} autoComplete="off" className="sr" aria-hidden="true" />
+            <div className="plein etat-envoi" role="status" aria-live="polite">
+              {etat === 'ok' && <p className="message-ok">Merci, votre message a bien été envoyé au Commissariat. Une réponse vous sera adressée par e-mail.</p>}
+              {etat === 'activation' && <p className="message-erreur">Le formulaire est en cours d’activation par le CDI : votre message n’a pas pu être transmis. Merci de <a href={secours}>l’envoyer avec votre messagerie</a>.</p>}
+              {etat === 'erreur' && <p className="message-erreur">L’envoi n’a pas abouti (connexion ou service indisponible). Réessayez, ou <a href={secours}>envoyez-le avec votre messagerie</a>.</p>}
+            </div>
+            <button className="bouton bleu" type="submit" disabled={etat === 'envoi'}>
+              {etat === 'envoi' ? 'Envoi en cours…' : <>Envoyer le message {Ico.envoi}</>}
+            </button>
             <p className="destinataire">Le formulaire est envoyé à : <a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
           </div>
         </Apparait>

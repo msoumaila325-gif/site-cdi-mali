@@ -84,3 +84,11 @@ src/contenu/             LES CONTENUS (à modifier)
 ```
 
 Animations : arbre de l'accueil, carrousel d'actualités, menus, transitions entre pages, en-tête qui se réduit au défilement. Elles se coupent automatiquement si l'ordinateur est réglé en « mouvement réduit ».
+
+## Formulaire de contact (envoi direct)
+
+Le bouton « Envoyer le message » de la page **Contactez-nous** envoie le message directement à **cdi@cdi.gouv.ml**, sans serveur, grâce au service gratuit **FormSubmit** (https://formsubmit.co).
+
+- **Activation (une seule fois)** : au tout premier envoi, FormSubmit écrit à cdi@cdi.gouv.ml un e-mail contenant un lien « Activate Form ». Il faut cliquer dessus. Tant que ce n'est pas fait, les messages ne sont pas transmis (le visiteur est invité à utiliser sa messagerie).
+- Les messages arrivent avec l'objet « Site CDI – [motif] objet ». Le bouton « Répondre » répond directement au visiteur.
+- Pour changer l'adresse de réception : modifier `email` dans `src/contenu/site.js` (une nouvelle activation sera demandée).

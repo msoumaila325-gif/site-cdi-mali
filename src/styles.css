@@ -446,6 +446,11 @@ main{display:block;min-height:55vh}
 .formulaire .envoi .bouton:hover svg{transform:translateX(4px) rotate(-12deg)}
 .formulaire .envoi .destinataire{flex-basis:100%;margin:0;text-align:right;font-size:14px;color:var(--doux)}
 .formulaire .envoi .destinataire a{color:var(--bleu);font-weight:600}
+.etat-envoi{flex-basis:100%}
+.etat-envoi:empty{display:none}
+.message-erreur{background:#fdecee;color:#8a0f1a;border-radius:var(--rayon);padding:12px 14px;margin:0;animation:entree .3s var(--courbe)}
+.message-erreur a{color:#8a0f1a;font-weight:600}
+.formulaire .bouton:disabled{opacity:.7;cursor:wait}
 .message-ok{grid-column:1/-1;background:#e9f7e7;color:#195f12;border-radius:var(--rayon);padding:12px 14px;animation:entree .3s var(--courbe)}
 
 /* ---------- Pied de page ---------- */
