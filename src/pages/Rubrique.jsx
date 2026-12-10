@@ -204,6 +204,7 @@ function Contact() {
           <div className="plein envoi">
             {envoye && <p className="message-ok" role="status">Votre logiciel de messagerie s’est ouvert avec votre message. Il ne reste qu’à l’envoyer.</p>}
             <button className="bouton bleu" type="submit">Envoyer le message {Ico.envoi}</button>
+            <p className="destinataire">Le formulaire est envoyé à : <a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
           </div>
         </Apparait>
       </div>

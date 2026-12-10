@@ -185,7 +185,7 @@ export function PiedDePage() {
       <div className="bas">
         <div className="conteneur">
           <span>© {new Date().getFullYear()} {SITE.nom} – {SITE.pays}</span>
-          <span>Tutelle : {SITE.tutelle} (ministre : {SITE.ministre})</span>
+          <span>Tutelle : Ministère de la Refondation de l’État</span>
         </div>
       </div>
     </footer>
